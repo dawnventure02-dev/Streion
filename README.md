@@ -3,6 +3,7 @@
 Cultural virtual-run website for India: eight regional runs, eight metal medals (the Sunrise to Starlight
 collection) that lock into one map of India.
 
+- Where things stand, for a new chat or developer: [docs/HANDOFF.md](docs/HANDOFF.md)
 - Full spec and build plan: [docs/SPEC.md](docs/SPEC.md)
 - Screen designs: [docs/design/previews/](docs/design/previews/) (the files still carry the earlier name "Dawnventure")
 - Rules for Claude Code sessions: [CLAUDE.md](CLAUDE.md)
