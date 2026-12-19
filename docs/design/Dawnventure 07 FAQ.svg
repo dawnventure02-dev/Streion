@@ -1,0 +1,239 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="3359" viewBox="0 0 1440 3359">
+<title>07 FAQ</title>
+<defs><linearGradient id="dawnsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D3E9FB"/><stop offset="1" stop-color="#F6F9FC"/></linearGradient></defs>
+<rect id="Background" width="1440" height="3359" fill="#F6F9FC"/>
+<g id="Header">
+<g id="Announcement bar">
+<rect x="0.0" y="0.0" width="1440.0" height="40.0" rx="0" fill="#B8DBF7"/>
+<text x="456.4" y="24.9" font-family="DM Sans" font-size="14" font-weight="500" fill="#13203B">Republic Day Run 2027 is open. Run any day from 20 to 31 January.</text>
+<text x="905.6" y="24.9" font-family="DM Sans" font-size="14" font-weight="700" fill="#13203B" text-decoration="underline">See the run</text>
+</g>
+<g id="Nav bar">
+<rect x="0.0" y="40.0" width="1440.0" height="76.0" rx="0" fill="#FFFFFF"/>
+<line x1="0.0" y1="116.0" x2="1440.0" y2="116.0" stroke="#DCE4EE" stroke-width="1" stroke-linecap="round"/>
+<g id="Logo">
+<circle cx="137.0" cy="78.0" r="17.0" fill="#13203B"/>
+<path d="M127.7 82.8 A9.4 9.4 0 0 1 146.3 82.8 Z" fill="#FFC8AA"/>
+<line x1="124.8" y1="82.8" x2="149.2" y2="82.8" stroke="#B8DBF7" stroke-width="2.2" stroke-linecap="round"/>
+<line x1="129.9" y1="87.9" x2="144.1" y2="87.9" stroke="#B8DBF7" stroke-width="2.2" stroke-linecap="round"/>
+<text x="164.0" y="86.4" font-family="Bricolage Grotesque" font-size="24.0" font-weight="700" fill="#13203B" letter-spacing="-0.6">Dawnventure</text>
+</g>
+<text x="420.0" y="83.2" font-family="DM Sans" font-size="15" font-weight="500" fill="#4A5874">Events</text>
+<text x="501.5" y="83.2" font-family="DM Sans" font-size="15" font-weight="500" fill="#4A5874">The Collection</text>
+<text x="637.3" y="83.2" font-family="DM Sans" font-size="15" font-weight="500" fill="#4A5874">How it works</text>
+<text x="760.9" y="83.2" font-family="DM Sans" font-size="15" font-weight="500" fill="#4A5874">Gallery</text>
+<text x="844.8" y="83.2" font-family="DM Sans" font-size="15" font-weight="500" fill="#4A5874">Reviews</text>
+<text x="935.4" y="83.2" font-family="DM Sans" font-size="15" font-weight="600" fill="#13203B">FAQ</text>
+<rect x="933.4" y="90.0" width="32.7" height="4.0" rx="2" fill="#7FB4E3"/>
+<g id="Button/Join a run">
+<rect x="1206.0" y="56.0" width="114.0" height="40.0" rx="20.0" fill="#13203B"/>
+<text x="1263.0" y="80.9" font-family="DM Sans" font-size="14" font-weight="600" fill="#FFFFFF" text-anchor="middle">Join a run</text>
+</g>
+<text x="1140.0" y="83.2" font-family="DM Sans" font-size="15" font-weight="600" fill="#13203B">Log in</text>
+</g>
+</g>
+<g id="Page header">
+<rect x="0.0" y="117.0" width="1440.0" height="360.0" rx="0" fill="url(#dawnsky)"/>
+<text x="720.0" y="203.2" font-family="DM Sans" font-size="15" font-weight="600" fill="#4A5874" text-anchor="middle">Help centre</text>
+<rect id="Highlight" x="728.0" y="249.1" width="268.4" height="28.0" rx="6.72" fill="#B8DBF7"/>
+<text x="720.0" y="272.6" font-family="Bricolage Grotesque" font-size="56" font-weight="700" fill="#13203B" letter-spacing="-1.8" text-anchor="middle">Questions, answered</text>
+<text x="720.0" y="317.3" font-family="DM Sans" font-size="18" font-weight="400" fill="#4A5874" text-anchor="middle">Search, or browse by topic below.</text>
+<g id="Field/Search, for example “shipping” or “treadmill”">
+<rect x="420.0" y="353.0" width="600.0" height="60.0" rx="14" fill="#FFFFFF" stroke="#DCE4EE" stroke-width="1.2"/>
+<g id="icon/search" transform="translate(436.0 373.0) scale(0.8333)" fill="none" stroke="#7D889C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></g>
+<text x="466.0" y="388.6" font-family="DM Sans" font-size="16" font-weight="400" fill="#7D889C">Search, for example “shipping” or “treadmill”</text>
+</g>
+</g>
+<g id="Topic list">
+<text x="120.0" y="511.9" font-family="DM Sans" font-size="14" font-weight="700" fill="#4A5874">Topics</text>
+<g id="icon/user" transform="translate(128.0 541.0) scale(0.8333)" fill="none" stroke="#4A5874" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></g>
+<text x="160.0" y="558.6" font-family="DM Sans" font-size="16" font-weight="500" fill="#4A5874">Getting started</text>
+<rect x="112.0" y="583.0" width="300.0" height="48.0" rx="14" fill="#B8DBF7"/>
+<g id="icon/activity" transform="translate(128.0 595.0) scale(0.8333)" fill="none" stroke="#13203B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6.5 5 13L17 12h4"/></g>
+<text x="160.0" y="612.6" font-family="DM Sans" font-size="16" font-weight="600" fill="#13203B">Distance and tracking</text>
+<g id="icon/truck" transform="translate(128.0 649.0) scale(0.8333)" fill="none" stroke="#4A5874" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.5h11.5v10H2.5zM14 9.5h4l3.5 3.5v3.5H14z"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></g>
+<text x="160.0" y="666.6" font-family="DM Sans" font-size="16" font-weight="500" fill="#4A5874">Medals and shipping</text>
+<g id="icon/card" transform="translate(128.0 703.0) scale(0.8333)" fill="none" stroke="#4A5874" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 9.5h19M6 15h4"/></g>
+<text x="160.0" y="720.6" font-family="DM Sans" font-size="16" font-weight="500" fill="#4A5874">Payments and refunds</text>
+<g id="icon/users" transform="translate(128.0 757.0) scale(0.8333)" fill="none" stroke="#4A5874" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.6 0 4.5 1.9 4.5 4.6"/></g>
+<text x="160.0" y="774.6" font-family="DM Sans" font-size="16" font-weight="500" fill="#4A5874">Teams and offices</text>
+<g id="icon/board" transform="translate(128.0 811.0) scale(0.8333)" fill="none" stroke="#4A5874" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M3 10h7l2 3h9M10 3v7M14 13v8"/></g>
+<text x="160.0" y="828.6" font-family="DM Sans" font-size="16" font-weight="500" fill="#4A5874">The collection</text>
+<g id="Contact card">
+<rect x="112.0" y="881.0" width="300.0" height="230.0" rx="22" fill="#13203B"/>
+<text x="136.0" y="930.7" font-family="Bricolage Grotesque" font-size="22" font-weight="700" fill="#FFFFFF">Still stuck?</text>
+<text font-family="DM Sans" font-size="15" font-weight="400" fill="#C9D3E6"><tspan x="136.0" y="961.8">Message the team and include your</tspan><tspan x="136.0" y="984.8">registration ID if you have one.</tspan></text>
+<g id="Button/Chat on WhatsApp">
+<rect x="136.0" y="1027.0" width="252.0" height="40.0" rx="20.0" fill="#B8DBF7"/>
+<g id="icon/whatsapp" transform="translate(184.1 1037.0) scale(0.8333)" fill="none" stroke="#13203B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20.5l1.3-4A8.5 8.5 0 1 1 8.5 19.6z"/><path d="M9 9.2c.3 2.4 2.6 4.8 5.3 5.3l1.1-1.4-1.9-1-.9.8c-.9-.4-1.7-1.2-2.1-2.1l.8-.9-1-1.9z"/></g>
+<text x="212.1" y="1051.9" font-family="DM Sans" font-size="14" font-weight="600" fill="#13203B">Chat on WhatsApp</text>
+</g>
+<text x="262.0" y="1091.9" font-family="DM Sans" font-size="14" font-weight="600" fill="#B8DBF7" text-anchor="middle" text-decoration="underline">Or send us an email</text>
+</g>
+</g>
+<g id="Questions">
+<text x="480.0" y="523.1" font-family="Bricolage Grotesque" font-size="26" font-weight="700" fill="#13203B">Getting started</text>
+<g id="FAQ/What is a virtual run?">
+<rect x="480.0" y="547.0" width="840.0" height="144.0" rx="18" fill="#FFFFFF" stroke="#7FB4E3" stroke-width="1.5"/>
+<text font-family="DM Sans" font-size="18" font-weight="600" fill="#13203B"><tspan x="508.0" y="592.3">What is a virtual run?</tspan></text>
+<circle cx="1272.0" cy="586.0" r="16.0" fill="#B8DBF7"/>
+<g id="icon/minus" transform="translate(1263.0 577.0) scale(0.7500)" fill="none" stroke="#13203B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></g>
+<text font-family="DM Sans" font-size="16" font-weight="400" fill="#4A5874"><tspan x="508.0" y="629.6">You pick a distance and complete it wherever you are: a park, a treadmill, your street. Log it within</tspan><tspan x="508.0" y="655.6">30 days and we send your medal home.</tspan></text>
+</g>
+<g id="FAQ/Who can take part?">
+<rect x="480.0" y="703.0" width="840.0" height="78.0" rx="18" fill="#FFFFFF" stroke="#DCE4EE" stroke-width="1"/>
+<text font-family="DM Sans" font-size="18" font-weight="600" fill="#13203B"><tspan x="508.0" y="748.3">Who can take part?</tspan></text>
+<circle cx="1272.0" cy="742.0" r="16.0" fill="#E8F3FD"/>
+<g id="icon/plus" transform="translate(1263.0 733.0) scale(0.7500)" fill="none" stroke="#13203B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></g>
+</g>
+<g id="FAQ/Can I run from outside India?">
+<rect x="480.0" y="793.0" width="840.0" height="78.0" rx="18" fill="#FFFFFF" stroke="#DCE4EE" stroke-width="1"/>
+<text font-family="DM Sans" font-size="18" font-weight="600" fill="#13203B"><tspan x="508.0" y="838.3">Can I run from outside India?</tspan></text>
+<circle cx="1272.0" cy="832.0" r="16.0" fill="#E8F3FD"/>
+<g id="icon/plus 2" transform="translate(1263.0 823.0) scale(0.7500)" fill="none" stroke="#13203B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></g>
+</g>
+<text x="480.0" y="949.1" font-family="Bricolage Grotesque" font-size="26" font-weight="700" fill="#13203B">Distance and tracking</text>
+<g id="FAQ/Which activities count?">
+<rect x="480.0" y="973.0" width="840.0" height="144.0" rx="18" fill="#FFFFFF" stroke="#7FB4E3" stroke-width="1.5"/>
+<text font-family="DM Sans" font-size="18" font-weight="600" fill="#13203B"><tspan x="508.0" y="1018.3">Which activities count?</tspan></text>
+<circle cx="1272.0" cy="1012.0" r="16.0" fill="#B8DBF7"/>
+<g id="icon/minus 2" transform="translate(1263.0 1003.0) scale(0.7500)" fill="none" stroke="#13203B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></g>
+<text font-family="DM Sans" font-size="16" font-weight="400" fill="#4A5874"><tspan x="508.0" y="1055.6">Running, walking, jogging and treadmill sessions all count. Cycling has its own distances, shown on</tspan><tspan x="508.0" y="1081.6">each event.</tspan></text>
+</g>
+<g id="FAQ/How do I submit my distance?">
+<rect x="480.0" y="1129.0" width="840.0" height="78.0" rx="18" fill="#FFFFFF" stroke="#DCE4EE" stroke-width="1"/>
+<text font-family="DM Sans" font-size="18" font-weight="600" fill="#13203B"><tspan x="508.0" y="1174.3">How do I submit my distance?</tspan></text>
+<circle cx="1272.0" cy="1168.0" r="16.0" fill="#E8F3FD"/>
+<g id="icon/plus 3" transform="translate(1263.0 1159.0) scale(0.7500)" fill="none" stroke="#13203B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></g>
+</g>
+<g id="FAQ/Can I split the distance acros">
+<rect x="480.0" y="1219.0" width="840.0" height="78.0" rx="18" fill="#FFFFFF" stroke="#DCE4EE" stroke-width="1"/>
+<text font-family="DM Sans" font-size="18" font-weight="600" fill="#13203B"><tspan x="508.0" y="1264.3">Can I split the distance across days?</tspan></text>
+<circle cx="1272.0" cy="1258.0" r="16.0" fill="#E8F3FD"/>
+<g id="icon/plus 4" transform="translate(1263.0 1249.0) scale(0.7500)" fill="none" stroke="#13203B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></g>
+</g>
+<g id="FAQ/What if my proof is rejected?">
+<rect x="480.0" y="1309.0" width="840.0" height="78.0" rx="18" fill="#FFFFFF" stroke="#DCE4EE" stroke-width="1"/>
+<text font-family="DM Sans" font-size="18" font-weight="600" fill="#13203B"><tspan x="508.0" y="1354.3">What if my proof is rejected?</tspan></text>
+<circle cx="1272.0" cy="1348.0" r="16.0" fill="#E8F3FD"/>
+<g id="icon/plus 5" transform="translate(1263.0 1339.0) scale(0.7500)" fill="none" stroke="#13203B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></g>
+</g>
+<text x="480.0" y="1465.1" font-family="Bricolage Grotesque" font-size="26" font-weight="700" fill="#13203B">Medals and shipping</text>
+<g id="FAQ/When will my medal arrive?">
+<rect x="480.0" y="1489.0" width="840.0" height="78.0" rx="18" fill="#FFFFFF" stroke="#DCE4EE" stroke-width="1"/>
+<text font-family="DM Sans" font-size="18" font-weight="600" fill="#13203B"><tspan x="508.0" y="1534.3">When will my medal arrive?</tspan></text>
+<circle cx="1272.0" cy="1528.0" r="16.0" fill="#E8F3FD"/>
+<g id="icon/plus 6" transform="translate(1263.0 1519.0) scale(0.7500)" fill="none" stroke="#13203B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></g>
+</g>
+<g id="FAQ/Is shipping free?">
+<rect x="480.0" y="1579.0" width="840.0" height="78.0" rx="18" fill="#FFFFFF" stroke="#DCE4EE" stroke-width="1"/>
+<text font-family="DM Sans" font-size="18" font-weight="600" fill="#13203B"><tspan x="508.0" y="1624.3">Is shipping free?</tspan></text>
+<circle cx="1272.0" cy="1618.0" r="16.0" fill="#E8F3FD"/>
+<g id="icon/plus 7" transform="translate(1263.0 1609.0) scale(0.7500)" fill="none" stroke="#13203B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></g>
+</g>
+<g id="FAQ/My medal arrived damaged. What">
+<rect x="480.0" y="1669.0" width="840.0" height="78.0" rx="18" fill="#FFFFFF" stroke="#DCE4EE" stroke-width="1"/>
+<text font-family="DM Sans" font-size="18" font-weight="600" fill="#13203B"><tspan x="508.0" y="1714.3">My medal arrived damaged. What now?</tspan></text>
+<circle cx="1272.0" cy="1708.0" r="16.0" fill="#E8F3FD"/>
+<g id="icon/plus 8" transform="translate(1263.0 1699.0) scale(0.7500)" fill="none" stroke="#13203B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></g>
+</g>
+<text x="480.0" y="1825.1" font-family="Bricolage Grotesque" font-size="26" font-weight="700" fill="#13203B">Payments and refunds</text>
+<g id="FAQ/How can I pay?">
+<rect x="480.0" y="1849.0" width="840.0" height="78.0" rx="18" fill="#FFFFFF" stroke="#DCE4EE" stroke-width="1"/>
+<text font-family="DM Sans" font-size="18" font-weight="600" fill="#13203B"><tspan x="508.0" y="1894.3">How can I pay?</tspan></text>
+<circle cx="1272.0" cy="1888.0" r="16.0" fill="#E8F3FD"/>
+<g id="icon/plus 9" transform="translate(1263.0 1879.0) scale(0.7500)" fill="none" stroke="#13203B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></g>
+</g>
+<g id="FAQ/Can I get a refund?">
+<rect x="480.0" y="1939.0" width="840.0" height="78.0" rx="18" fill="#FFFFFF" stroke="#DCE4EE" stroke-width="1"/>
+<text font-family="DM Sans" font-size="18" font-weight="600" fill="#13203B"><tspan x="508.0" y="1984.3">Can I get a refund?</tspan></text>
+<circle cx="1272.0" cy="1978.0" r="16.0" fill="#E8F3FD"/>
+<g id="icon/plus 10" transform="translate(1263.0 1969.0) scale(0.7500)" fill="none" stroke="#13203B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></g>
+</g>
+<text x="480.0" y="2095.1" font-family="Bricolage Grotesque" font-size="26" font-weight="700" fill="#13203B">Teams and offices</text>
+<g id="FAQ/Can I run as a team?">
+<rect x="480.0" y="2119.0" width="840.0" height="78.0" rx="18" fill="#FFFFFF" stroke="#DCE4EE" stroke-width="1"/>
+<text font-family="DM Sans" font-size="18" font-weight="600" fill="#13203B"><tspan x="508.0" y="2164.3">Can I run as a team?</tspan></text>
+<circle cx="1272.0" cy="2158.0" r="16.0" fill="#E8F3FD"/>
+<g id="icon/plus 11" transform="translate(1263.0 2149.0) scale(0.7500)" fill="none" stroke="#13203B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></g>
+</g>
+<g id="FAQ/Do you run office or school ev">
+<rect x="480.0" y="2209.0" width="840.0" height="78.0" rx="18" fill="#FFFFFF" stroke="#DCE4EE" stroke-width="1"/>
+<text font-family="DM Sans" font-size="18" font-weight="600" fill="#13203B"><tspan x="508.0" y="2254.3">Do you run office or school events?</tspan></text>
+<circle cx="1272.0" cy="2248.0" r="16.0" fill="#E8F3FD"/>
+<g id="icon/plus 12" transform="translate(1263.0 2239.0) scale(0.7500)" fill="none" stroke="#13203B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></g>
+</g>
+<text x="480.0" y="2365.1" font-family="Bricolage Grotesque" font-size="26" font-weight="700" fill="#13203B">The collection</text>
+<g id="FAQ/Do I have to finish all eight ">
+<rect x="480.0" y="2389.0" width="840.0" height="118.0" rx="18" fill="#FFFFFF" stroke="#7FB4E3" stroke-width="1.5"/>
+<text font-family="DM Sans" font-size="18" font-weight="600" fill="#13203B"><tspan x="508.0" y="2434.3">Do I have to finish all eight regions?</tspan></text>
+<circle cx="1272.0" cy="2428.0" r="16.0" fill="#B8DBF7"/>
+<g id="icon/minus 3" transform="translate(1263.0 2419.0) scale(0.7500)" fill="none" stroke="#13203B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></g>
+<text font-family="DM Sans" font-size="16" font-weight="400" fill="#4A5874"><tspan x="508.0" y="2471.6">No. Each medal stands on its own. Finish all eight to unlock the board.</tspan></text>
+</g>
+<g id="FAQ/What if I miss a region?">
+<rect x="480.0" y="2519.0" width="840.0" height="78.0" rx="18" fill="#FFFFFF" stroke="#DCE4EE" stroke-width="1"/>
+<text font-family="DM Sans" font-size="18" font-weight="600" fill="#13203B"><tspan x="508.0" y="2564.3">What if I miss a region?</tspan></text>
+<circle cx="1272.0" cy="2558.0" r="16.0" fill="#E8F3FD"/>
+<g id="icon/plus 13" transform="translate(1263.0 2549.0) scale(0.7500)" fill="none" stroke="#13203B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></g>
+</g>
+</g>
+<g id="Policy links">
+<rect x="120.0" y="2709.0" width="1200.0" height="120.0" rx="24" fill="#E8F3FD"/>
+<text x="160.0" y="2758.0" font-family="Bricolage Grotesque" font-size="20" font-weight="700" fill="#13203B">Looking for the fine print?</text>
+<text x="160.0" y="2787.2" font-family="DM Sans" font-size="15" font-weight="400" fill="#4A5874">Read the full policies before you register.</text>
+<g id="Button/Privacy">
+<rect x="1190.3" y="2749.0" width="89.7" height="40.0" rx="20.0" fill="#FFFFFF" stroke="#DCE4EE" stroke-width="1.2"/>
+<text x="1235.1" y="2773.9" font-family="DM Sans" font-size="14" font-weight="600" fill="#13203B" text-anchor="middle">Privacy</text>
+</g>
+<g id="Button/Shipping and refunds">
+<rect x="996.9" y="2749.0" width="183.4" height="40.0" rx="20.0" fill="#FFFFFF" stroke="#DCE4EE" stroke-width="1.2"/>
+<text x="1088.6" y="2773.9" font-family="DM Sans" font-size="14" font-weight="600" fill="#13203B" text-anchor="middle">Shipping and refunds</text>
+</g>
+<g id="Button/Terms">
+<rect x="905.8" y="2749.0" width="81.1" height="40.0" rx="20.0" fill="#FFFFFF" stroke="#DCE4EE" stroke-width="1.2"/>
+<text x="946.4" y="2773.9" font-family="DM Sans" font-size="14" font-weight="600" fill="#13203B" text-anchor="middle">Terms</text>
+</g>
+</g>
+<g id="Footer">
+<rect x="0.0" y="2929.0" width="1440.0" height="430.0" rx="0" fill="#13203B"/>
+<g id="Logo 2">
+<circle cx="137.0" cy="3018.0" r="17.0" fill="#FFFFFF"/>
+<path d="M127.7 3022.8 A9.4 9.4 0 0 1 146.3 3022.8 Z" fill="#FFC8AA"/>
+<line x1="124.8" y1="3022.8" x2="149.2" y2="3022.8" stroke="#7FB4E3" stroke-width="2.2" stroke-linecap="round"/>
+<line x1="129.9" y1="3027.9" x2="144.1" y2="3027.9" stroke="#7FB4E3" stroke-width="2.2" stroke-linecap="round"/>
+<text x="164.0" y="3026.4" font-family="Bricolage Grotesque" font-size="24.0" font-weight="700" fill="#FFFFFF" letter-spacing="-0.6">Dawnventure</text>
+</g>
+<text font-family="DM Sans" font-size="15" font-weight="400" fill="#B9C4D8"><tspan x="120.0" y="3070.2">Virtual runs that celebrate India, one region</tspan><tspan x="120.0" y="3094.2">and one metal medal at a time.</tspan></text>
+<rect x="120.0" y="3129.0" width="40.0" height="40.0" rx="20" fill="none" stroke="#3E5180" stroke-width="1.2"/>
+<g id="icon/instagram" transform="translate(130.0 3139.0) scale(0.8333)" fill="none" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6"/></g>
+<rect x="172.0" y="3129.0" width="40.0" height="40.0" rx="20" fill="none" stroke="#3E5180" stroke-width="1.2"/>
+<g id="icon/youtube" transform="translate(182.0 3139.0) scale(0.8333)" fill="none" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.2v5.6l4.8-2.8z"/></g>
+<rect x="224.0" y="3129.0" width="40.0" height="40.0" rx="20" fill="none" stroke="#3E5180" stroke-width="1.2"/>
+<g id="icon/whatsapp 2" transform="translate(234.0 3139.0) scale(0.8333)" fill="none" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20.5l1.3-4A8.5 8.5 0 1 1 8.5 19.6z"/><path d="M9 9.2c.3 2.4 2.6 4.8 5.3 5.3l1.1-1.4-1.9-1-.9.8c-.9-.4-1.7-1.2-2.1-2.1l.8-.9-1-1.9z"/></g>
+<text x="560.0" y="3017.2" font-family="DM Sans" font-size="15" font-weight="700" fill="#FFFFFF">Events</text>
+<text x="560.0" y="3055.2" font-family="DM Sans" font-size="15" font-weight="400" fill="#B9C4D8">India series</text>
+<text x="560.0" y="3089.2" font-family="DM Sans" font-size="15" font-weight="400" fill="#B9C4D8">Festival specials</text>
+<text x="560.0" y="3123.2" font-family="DM Sans" font-size="15" font-weight="400" fill="#B9C4D8">Bundles</text>
+<text x="560.0" y="3157.2" font-family="DM Sans" font-size="15" font-weight="400" fill="#B9C4D8">Team and school runs</text>
+<text x="750.0" y="3017.2" font-family="DM Sans" font-size="15" font-weight="700" fill="#FFFFFF">Community</text>
+<text x="750.0" y="3055.2" font-family="DM Sans" font-size="15" font-weight="400" fill="#B9C4D8">Gallery</text>
+<text x="750.0" y="3089.2" font-family="DM Sans" font-size="15" font-weight="400" fill="#B9C4D8">Reviews</text>
+<text x="750.0" y="3123.2" font-family="DM Sans" font-size="15" font-weight="400" fill="#B9C4D8">Region stories</text>
+<text x="750.0" y="3157.2" font-family="DM Sans" font-size="15" font-weight="400" fill="#B9C4D8">Share your finish</text>
+<text x="940.0" y="3017.2" font-family="DM Sans" font-size="15" font-weight="700" fill="#FFFFFF">Help</text>
+<text x="940.0" y="3055.2" font-family="DM Sans" font-size="15" font-weight="400" fill="#B9C4D8">How it works</text>
+<text x="940.0" y="3089.2" font-family="DM Sans" font-size="15" font-weight="400" fill="#B9C4D8">FAQ</text>
+<text x="940.0" y="3123.2" font-family="DM Sans" font-size="15" font-weight="400" fill="#B9C4D8">Shipping and refunds</text>
+<text x="940.0" y="3157.2" font-family="DM Sans" font-size="15" font-weight="400" fill="#B9C4D8">Contact us</text>
+<text x="1130.0" y="3017.2" font-family="DM Sans" font-size="15" font-weight="700" fill="#FFFFFF">Company</text>
+<text x="1130.0" y="3055.2" font-family="DM Sans" font-size="15" font-weight="400" fill="#B9C4D8">About us</text>
+<text x="1130.0" y="3089.2" font-family="DM Sans" font-size="15" font-weight="400" fill="#B9C4D8">Careers</text>
+<text x="1130.0" y="3123.2" font-family="DM Sans" font-size="15" font-weight="400" fill="#B9C4D8">Press</text>
+<line x1="120.0" y1="3259.0" x2="1320.0" y2="3259.0" stroke="#2E3F66" stroke-width="1" stroke-linecap="round"/>
+<text x="120.0" y="3296.9" font-family="DM Sans" font-size="14" font-weight="400" fill="#93A1BC">© 2026 Dawnventure. Made in India.</text>
+<text x="1229.8" y="3296.9" font-family="DM Sans" font-size="14" font-weight="500" fill="#93A1BC">Refund policy</text>
+<text x="1153.5" y="3296.9" font-family="DM Sans" font-size="14" font-weight="500" fill="#93A1BC">Privacy</text>
+<text x="1085.5" y="3296.9" font-family="DM Sans" font-size="14" font-weight="500" fill="#93A1BC">Terms</text>
+</g>
+</svg>

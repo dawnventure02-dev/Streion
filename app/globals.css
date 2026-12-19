@@ -1,0 +1,121 @@
+@import "tailwindcss";
+
+/*
+ * Streion design tokens (design 00, "Web design system").
+ * Tailwind v4 has no tailwind.config: tokens live here and become utilities,
+ * e.g. --color-ink -> bg-ink / text-ink, --text-h1 -> text-h1, --radius-card -> rounded-card.
+ */
+@theme {
+  /* Core palette */
+  --color-ink: #13203b; /* text, primary buttons, dark sections */
+  --color-ink-2: #4a5874; /* secondary text */
+  --color-ink-3: #7d889c; /* placeholders, quiet icons */
+  --color-ink-hover: #24365f; /* primary button hover */
+  --color-pastel: #b8dbf7; /* highlights, selected states (never a primary button) */
+  --color-pastel-deep: #7fb4e3; /* progress bars, dashed outlines, active nav bar */
+  --color-mist: #e8f3fd; /* section bands, inputs on tint */
+  --color-bg: #f6f9fc; /* page background */
+  --color-line: #dce4ee; /* borders and dividers */
+  --color-link: #2c5fa8; /* text links, focus rings */
+  --color-peach: #ffc8aa; /* sun, limited badges */
+  --color-peach-light: #ffebdf;
+  --color-mint: #cdebdc;
+  --color-mint-dark: #2f7a55;
+  --color-gold: #c99a3d; /* medal rims only */
+
+  /* States */
+  --color-muted: #e6ebf2; /* disabled background */
+  --color-muted-ink: #98a3b6; /* disabled text */
+  --color-error: #c8443b; /* error border */
+  --color-error-ink: #b23a31; /* error message */
+  --color-rust: #9a3b1e; /* "needs a clearer photo" text */
+
+  /* On dark (footer, dark heroes) */
+  --color-night-ink: #b9c4d8;
+  --color-night-line: #3e5180;
+
+  /* Region enamel colours and their card tints, numbered 1-8 */
+  --color-himalayas: #2f6db5;
+  --color-himalayas-tint: #e1ecf8;
+  --color-northwest: #e2622d;
+  --color-northwest-tint: #fce6dc;
+  --color-gangetic: #efa21e;
+  --color-gangetic-tint: #fdf0d6;
+  --color-west: #1c9488;
+  --color-west-tint: #dcf1ee;
+  --color-central: #ee7a22;
+  --color-central-tint: #fdebdb;
+  --color-east: #d02a35;
+  --color-east-tint: #f9e0e1;
+  --color-northeast: #8a4bb0;
+  --color-northeast-tint: #efe4f6;
+  --color-south: #c21d5c;
+  --color-south-tint: #f8e0ea;
+
+  /* Radius: bigger containers get rounder corners */
+  --radius-input: 14px;
+  --radius-card: 22px;
+  --radius-panel: 28px;
+
+  /* Layout: 1200 px content width */
+  --container-content: 1200px;
+
+  /* Type scale: size / line height, tracking, weight (design 00 "Typography") */
+  --text-display: 76px;
+  --text-display--line-height: 84px;
+  --text-display--letter-spacing: -2.5px;
+  --text-display--font-weight: 700;
+  --text-h1: 56px;
+  --text-h1--line-height: 64px;
+  --text-h1--letter-spacing: -1.8px;
+  --text-h1--font-weight: 700;
+  --text-h2: 44px;
+  --text-h2--line-height: 50px;
+  --text-h2--letter-spacing: -1px;
+  --text-h2--font-weight: 700;
+  --text-section: 32px; /* section titles inside pages */
+  --text-section--line-height: 40px;
+  --text-section--letter-spacing: -0.8px;
+  --text-section--font-weight: 700;
+  --text-h3: 26px;
+  --text-h3--line-height: 32px;
+  --text-h3--font-weight: 700;
+  --text-h4: 20px;
+  --text-h4--line-height: 28px;
+  --text-h4--font-weight: 700;
+  --text-body-lg: 20px;
+  --text-body-lg--line-height: 31px;
+  --text-body: 16px;
+  --text-body--line-height: 26px;
+  --text-label: 16px;
+  --text-label--line-height: 22px;
+  --text-label--font-weight: 700;
+  --text-small: 14px;
+  --text-small--line-height: 20px;
+  --text-small--font-weight: 500;
+  --text-caption: 13px;
+  --text-caption--line-height: 18px;
+}
+
+/* Fonts come from next/font (app/layout.tsx), which sets these variables on <html>. */
+@theme inline {
+  --font-heading: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-bg font-sans text-body text-ink antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading;
+  }
+
+  :focus-visible {
+    @apply outline-3 outline-offset-2 outline-link;
+  }
+}

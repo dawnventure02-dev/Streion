@@ -1,0 +1,121 @@
+import "server-only";
+import { and, asc, count, eq, gt, lte } from "drizzle-orm";
+import { cacheLife, cacheTag } from "next/cache";
+import { getDb, schema } from "@/db";
+import { secondsUntilNextChange, toPublicEvent, type PublicEvent } from "./events";
+
+/*
+ * Cached reads for the public pages. None of these ever select a price: prices come only from a
+ * separate server-only query used by RegisterSection and Checkout (Step 4).
+ * Tags let the admin panel refresh pages after an edit (revalidateTag("events"), Step 9).
+ */
+
+export type RegionInfo = typeof schema.regions.$inferSelect;
+
+export async function getRegions(): Promise<RegionInfo[]> {
+  "use cache";
+  cacheTag("regions");
+  cacheLife("days");
+  const db = await getDb();
+  return db.select().from(schema.regions).orderBy(asc(schema.regions.number));
+}
+
+/** Published events with their status as of now. Refreshes when the next status change is due. */
+export async function getPublicEvents(): Promise<PublicEvent[]> {
+  "use cache";
+  cacheTag("events");
+  const db = await getDb();
+  const { events, regions, postcards } = schema;
+
+  const rows = await db
+    .select({
+      event: events,
+      region: {
+        number: regions.number,
+        slug: regions.slug,
+        name: regions.name,
+        color: regions.color,
+        tint: regions.tint,
+        medalFrontUrl: regions.medalFrontUrl,
+      },
+      states: regions.states,
+      dishes: regions.dishes,
+    })
+    .from(events)
+    .leftJoin(regions, eq(events.regionId, regions.id))
+    .where(eq(events.isPublished, true));
+
+  const postcardCounts = await db
+    .select({ eventId: postcards.eventId, n: count() })
+    .from(postcards)
+    .groupBy(postcards.eventId);
+  const postcardsFor = new Map(postcardCounts.map((p) => [p.eventId, p.n]));
+
+  const now = new Date();
+  cacheLife({ revalidate: secondsUntilNextChange(rows.map((r) => r.event), now) });
+
+  return rows.map(({ event, region, states, dishes }) =>
+    toPublicEvent(
+      { ...event, region: region?.slug ? region : null, keywords: [...(states ?? []), ...(dishes ?? [])] },
+      postcardsFor.get(event.id) ?? 0,
+      now,
+    ),
+  );
+}
+
+export type FaqEntry = { topic: string; question: string; answer: string; isFeatured: boolean };
+
+/** Topic order on the FAQ page (design 07). Topics added later in admin go after these, A to Z. */
+export const FAQ_TOPICS = [
+  "Getting started",
+  "Distance and tracking",
+  "Medals and shipping",
+  "Payments and refunds",
+  "Teams and offices",
+  "The collection",
+];
+
+const topicRank = (topic: string) => {
+  const i = FAQ_TOPICS.indexOf(topic);
+  return i === -1 ? FAQ_TOPICS.length : i;
+};
+
+/** All questions, by topic (in FAQ_TOPICS order), then by position within the topic. */
+export async function getFaq(): Promise<FaqEntry[]> {
+  "use cache";
+  cacheTag("faq");
+  cacheLife("hours");
+  const db = await getDb();
+  const { faq } = schema;
+  const rows = await db
+    .select({ topic: faq.topic, position: faq.position, question: faq.question, answer: faq.answer, isFeatured: faq.isFeatured })
+    .from(faq)
+    .orderBy(asc(faq.topic), asc(faq.position));
+  return rows
+    .sort((a, b) => topicRank(a.topic) - topicRank(b.topic) || a.topic.localeCompare(b.topic) || a.position - b.position)
+    .map((r) => ({ topic: r.topic, question: r.question, answer: r.answer, isFeatured: r.isFeatured }));
+}
+
+export type Announcement = { text: string; link?: { label: string; href: string } };
+
+/** The announcement showing now, if any. */
+export async function getActiveAnnouncement(): Promise<Announcement | null> {
+  "use cache";
+  cacheTag("announcements");
+  const db = await getDb();
+  const { announcements } = schema;
+  const now = new Date();
+  const [current] = await db
+    .select()
+    .from(announcements)
+    .where(and(lte(announcements.startsAt, now), gt(announcements.endsAt, now)))
+    .orderBy(asc(announcements.endsAt))
+    .limit(1);
+  const untilChange = current ? (current.endsAt.getTime() - now.getTime()) / 1000 : 3600;
+  cacheLife({ revalidate: Math.min(3600, Math.max(60, Math.ceil(untilChange))) });
+  if (!current) return null;
+  return {
+    text: current.text,
+    link: current.linkLabel && current.linkHref ? { label: current.linkLabel, href: current.linkHref } : undefined,
+  };
+}

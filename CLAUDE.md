@@ -1,0 +1,38 @@
+# Streion
+Cultural virtual-run website for India. Full spec: docs/SPEC.md. Screen references: docs/design/previews/.
+
+Rules that never change:
+- Prices appear ONLY in the Register section at the bottom of an event page and in checkout. Never on cards, Home, Events, Collection or Mobile.
+- All registrations are final: no returns, no refunds (see Terms).
+- We do not track kilometres. Progress = medals collected (n/8), registrations, proof status and days left to submit.
+- Proof = a shared activity link (Strava preferred) or a screenshot from a fitness app.
+- Brand name is Streion. Collection name is Sunrise to Starlight.
+- Work one build step at a time. Run lint, type-check and tests before saying a step is done.
+
+Project notes:
+- The design files in docs/design/ still carry the earlier brand name "Dawnventure". The brand is Streion.
+- Next.js 16 with Cache Components on: read node_modules/next/dist/docs before using an API (see AGENTS.md).
+  Client components that call usePathname inside a shared layout need a Suspense boundary.
+- Tailwind v4: design tokens live in app/globals.css (@theme). There is no tailwind.config.
+- Icons come from components/ui/icon-paths.tsx (generated from design 00); use <Icon name="..." />.
+- Medal SVGs in public/medals/ use board coordinates in their own viewBox; the Board (Step 3) must place them by those offsets.
+- Row-level security goes on every table from Step 2. Drizzle connects as the table owner and skips it, so server code must also check ownership.
+
+Database (Step 2):
+- Schema: db/schema.ts. After changing it, run `npm run db:generate` and commit the new SQL in db/migrations; never edit generated migrations by hand.
+- RLS policies only grant SELECT (public content, or the owner's own rows). Every write goes through server code via `getDb()` from db/index.ts (server-only), which must check ownership.
+- `products` has no policy on purpose: prices are read only by server code (RegisterSection, Checkout).
+- Event status and proof deadlines come from lib/event-status.ts (IST dates). Never store a status for events.
+- db/db.test.ts runs the real migration, seed and RLS checks on PGlite; keep it passing when the schema changes.
+- Seed content in db/seed-data.ts is draft (prices, dates, FAQ answers): confirm before launch.
+- Without DATABASE_URL the app uses an in-memory, seeded PGlite (db/local.ts); writes vanish on restart. Production refuses to start that way.
+
+Public pages (Step 3):
+- Pages read data only through the cached functions in lib/queries.ts ("use cache" + cacheTag). Event pages refresh when the next status change is due.
+- `PublicEvent` (lib/events.ts) has no price field on purpose. Designs 00, 01, 02 and 04 show prices and bundles: leave them out. e2e/step3.spec.ts fails if a price shows on a public page.
+- Badge text, buttons, card order and the featured event are pure functions in lib/events.ts.
+- Never put two utilities for the same property on one element (e.g. border-line + border-error): stylesheet order decides, not class order. Pick one per state.
+- Grid columns holding truncated or no-wrap text need `min-w-0` or `minmax(0,1fr)`, or the page scrolls sideways on phones.
+- Design 12 (Terms) is not in the design zip; /terms follows the FAQ page's style. Bump lib/legal.ts when the text changes.
+
+@AGENTS.md
