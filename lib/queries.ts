@@ -2,6 +2,7 @@ import "server-only";
 import { and, asc, count, eq, gt, lte } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { getDb, schema } from "@/db";
+import { istDate, lastProofDeadline } from "./event-status";
 import { secondsUntilNextChange, toPublicEvent, type PublicEvent } from "./events";
 
 /*
@@ -61,6 +62,60 @@ export async function getPublicEvents(): Promise<PublicEvent[]> {
       now,
     ),
   );
+}
+
+export type EventDetail = {
+  proofDays: number;
+  /** Nobody can send proof after this, whatever their start date. */
+  lastProofDeadline: Date;
+  /** False while the run window is still to come (people can already register and wait for it). */
+  runHasStarted: boolean;
+  /** Region events only: what the medal carries. */
+  medal: { states: string[]; frontText: string; dishes: string[]; backPattern: string; backUrl: string } | null;
+  /** Route stops. Postcard stories open after registration, so they are not selected here. */
+  stops: { position: number; place: string; state: string }[];
+  faq: { question: string; answer: string }[];
+};
+
+/** The extra content of one published event's page, or null if there is no such event. */
+export async function getEventDetail(slug: string): Promise<EventDetail | null> {
+  "use cache";
+  cacheTag("events", "regions");
+  cacheLife("hours");
+  const db = await getDb();
+  const { events, regions, postcards, eventFaq } = schema;
+  const [row] = await db
+    .select({ event: events, region: regions })
+    .from(events)
+    .leftJoin(regions, eq(events.regionId, regions.id))
+    .where(and(eq(events.slug, slug), eq(events.isPublished, true)));
+  if (!row) return null;
+
+  const stops = await db
+    .select({ position: postcards.position, place: postcards.place, state: postcards.state })
+    .from(postcards)
+    .where(eq(postcards.eventId, row.event.id))
+    .orderBy(asc(postcards.position));
+  const faq = await db
+    .select({ question: eventFaq.question, answer: eventFaq.answer })
+    .from(eventFaq)
+    .where(eq(eventFaq.eventId, row.event.id))
+    .orderBy(asc(eventFaq.position));
+
+  return {
+    proofDays: row.event.proofDays,
+    lastProofDeadline: lastProofDeadline(row.event),
+    runHasStarted: istDate(new Date()) >= row.event.runWindowStart,
+    medal: row.region && {
+      states: row.region.states,
+      frontText: row.region.frontText,
+      dishes: row.region.dishes,
+      backPattern: row.region.backPattern,
+      backUrl: row.region.medalBackUrl,
+    },
+    stops,
+    faq,
+  };
 }
 
 export type FaqEntry = { topic: string; question: string; answer: string; isFeatured: boolean };

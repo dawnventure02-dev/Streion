@@ -147,7 +147,7 @@ export function pickFeatured(events: readonly PublicEvent[]): PublicEvent | unde
   const candidates = events
     .filter((e) => e.type !== "region" && (e.status === "open" || e.status === "upcoming"))
     .sort(byStatusThenDate);
-  // TODO(human): decide which candidate deserves the spotlight (see the "Learn by Doing" note in chat).
+  // Open decision: for now the first in card order, i.e. an open event before an upcoming one.
   return candidates[0];
 }
 

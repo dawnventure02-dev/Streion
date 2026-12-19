@@ -11,6 +11,9 @@ const baseURL = `http://localhost:${PORT}`;
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
+  // One server handles every browser, and the first save also starts the in-memory database.
+  // With a browser per CPU core that took over 5 seconds and failed the form tests.
+  workers: 4,
   reporter: [["list"]],
   use: { baseURL, trace: "retain-on-failure" },
   webServer: {

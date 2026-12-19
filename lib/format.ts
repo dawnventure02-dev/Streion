@@ -35,6 +35,15 @@ export function formatDateRange(start: string, end: string): string {
   return `${formatDateOnly(start)} to ${endText}`;
 }
 
+/** 79900 paise -> "₹799". Only RegisterSection and checkout may show prices. */
+export function formatRupees(paise: number): string {
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    minimumFractionDigits: paise % 100 === 0 ? 0 : 2,
+  }).format(paise / 100);
+}
+
 export function plural(n: number, one: string, many = `${one}s`): string {
   return `${n} ${n === 1 ? one : many}`;
 }

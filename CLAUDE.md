@@ -35,4 +35,9 @@ Public pages (Step 3):
 - Grid columns holding truncated or no-wrap text need `min-w-0` or `minmax(0,1fr)`, or the page scrolls sideways on phones.
 - Design 12 (Terms) is not in the design zip; /terms follows the FAQ page's style. Bump lib/legal.ts when the text changes.
 
+Event page (Step 4):
+- Prices come only from lib/prices.ts and reach the browser only for open events, inside #register (RegisterSection). Checkout gets the choices in the URL, never an amount, and must read prices again.
+- Postcard stories never leave the server before registration: getEventDetail selects place and state only.
+- On dynamic routes, read `params` inside Suspense with a skeleton. An unknown slug then shows "not found" with noindex, but status 200.
+
 @AGENTS.md
