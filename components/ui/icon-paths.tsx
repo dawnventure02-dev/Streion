@@ -1,4 +1,4 @@
-// Generated from docs/design/Dawnventure 00 Design System.svg by a one-off script.
+// Generated from docs/design/Dawnventure 00 Design System.svg (now "Streion 00 Design System.svg") by a one-off script.
 // Icons: 24 px grid, rounded stroke; colour follows the surrounding text (currentColor).
 import type { ReactNode } from "react";
 

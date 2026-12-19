@@ -1,7 +1,7 @@
-Dawnventure website design, as SVG files for Figma
+Streion website design, as SVG files for Figma
 ====================================================
 
-13 screens:
+14 screens:
   00 Design System    colours, type, buttons, chips, fields, icons, medals, board, cards
   01 Home             hero with the board, how it works, India series, medal story, bundles, specials, reviews, gallery, FAQ
   02 Events           search, filters, quiz card, 8 regions + 3 festival specials, bundle banner, team runs
@@ -14,6 +14,7 @@ Dawnventure website design, as SVG files for Figma
   09 Checkout         run, runner details, address, UPI/card/net banking, order summary
   10 Dashboard        progress, proof upload with statuses, board, medal delivery tracker, postcards, certificates
   11 Mobile Home      390 px wide
+  12 Terms            terms and conditions, with the no returns, no refunds policy
 
 How to bring them into Figma
 1. Open your Figma file (or a new one).

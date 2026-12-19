@@ -12,7 +12,7 @@ send proof (a Strava link or a screenshot), and receive a metal medal. The eight
 - On the owner's computer: `C:\Streion`
 - Full spec and 12-step build plan: `docs/SPEC.md`
 - Rules and conventions for coding sessions: `CLAUDE.md`
-- Screen designs: `docs/design/previews/` (they still show the old brand name, "Dawnventure")
+- Screen designs: `docs/design/previews/` (00 to 12, Streion brand)
 
 ## Where the build stands
 
@@ -95,7 +95,7 @@ and Playwright.
 - Reviews and gallery show empty states because there is no real content yet.
 - The "Not sure where to start?" quiz is not specified, so its card links to How it works.
 - On phones, the footer does not fold into accordions and the region cards have no page dots (both are in design 11).
-- Design 12 (Terms) was never in the design files; `/terms` follows the FAQ page's style.
+- `/terms` was built before design 12 (Terms) arrived and follows the FAQ page's style; it still needs aligning with design 12.
 - The spec's original Claude Doc still has 27 suggested fixes waiting to be accepted. `docs/SPEC.md` already includes them.
 
 ## What Step 5 needs from the owner

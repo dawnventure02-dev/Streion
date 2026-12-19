@@ -10,7 +10,7 @@ Rules that never change:
 - Work one build step at a time. Run lint, type-check and tests before saying a step is done.
 
 Project notes:
-- The design files in docs/design/ still carry the earlier brand name "Dawnventure". The brand is Streion.
+- docs/design/ holds the Streion design set (00 to 12). "Dawnventure" was the earlier brand name; it survives only in docs/design/Dawnventure overview.png.
 - Next.js 16 with Cache Components on: read node_modules/next/dist/docs before using an API (see AGENTS.md).
   Client components that call usePathname inside a shared layout need a Suspense boundary.
 - Tailwind v4: design tokens live in app/globals.css (@theme). There is no tailwind.config.
@@ -33,7 +33,7 @@ Public pages (Step 3):
 - Badge text, buttons, card order and the featured event are pure functions in lib/events.ts.
 - Never put two utilities for the same property on one element (e.g. border-line + border-error): stylesheet order decides, not class order. Pick one per state.
 - Grid columns holding truncated or no-wrap text need `min-w-0` or `minmax(0,1fr)`, or the page scrolls sideways on phones.
-- Design 12 (Terms) is not in the design zip; /terms follows the FAQ page's style. Bump lib/legal.ts when the text changes.
+- /terms was built before design 12 (Terms) arrived and follows the FAQ page's style; align it with design 12. Bump lib/legal.ts when the text changes.
 
 Event page (Step 4):
 - Prices come only from lib/prices.ts and reach the browser only for open events, inside #register (RegisterSection). Checkout gets the choices in the URL, never an amount, and must read prices again.
