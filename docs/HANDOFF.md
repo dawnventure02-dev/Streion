@@ -22,8 +22,8 @@ send proof (a Strava link or a screenshot), and receive a metal medal. The eight
 | 2 | Database schema, row-level security, seed data | Done, but never run on a real Supabase project |
 | 3 | Home, Events, The Collection, FAQ, Terms | Done |
 | 4 | Event pages (`/events/[slug]`) with the Register section | Done |
-| 5 | Sign up, log in, one-time codes, password reset | **Next. Needs a Supabase project** |
-| 6 | Checkout with Razorpay (test mode) | To do |
+| 5 | Sign up, log in, one-time codes, password reset | Done with the local stand-in; not yet run on Supabase |
+| 6 | Checkout with Razorpay (test mode) | **Next** |
 | 7 | Dashboard | To do |
 | 8 | Proof submission and reminders | To do |
 | 9 | Admin panel | To do |
@@ -43,6 +43,9 @@ npm run test:e2e   # production build, then browser tests in Microsoft Edge
 No database is needed to look around: without `DATABASE_URL` the app fills a temporary in-memory database with the
 seed data. Anything saved there is lost on restart.
 
+Accounts work the same way: without the Supabase keys, a local stand-in handles sign-up and log-in, and the
+"emails" (6-digit codes, reset links) appear at http://localhost:3000/dev/outbox and in the terminal.
+
 ## How it is built
 
 Next.js 16 (App Router, Cache Components), React 19, TypeScript, Tailwind 4, Drizzle with Postgres (Supabase), Vitest
@@ -56,6 +59,8 @@ and Playwright.
 | `db/` | Schema, migration, seed content, and the in-memory database |
 | `lib/queries.ts` | Every cached read for the public pages. Never selects a price |
 | `lib/prices.ts` | The only code that reads prices for display (server only) |
+| `lib/auth/`, `lib/auth-rules.ts` | Log-in: Supabase or the local stand-in behind one interface, plus the plain rules |
+| `app/(auth)/` | Sign up, log in, code, verify, forgot and reset pages, and their server actions |
 | `lib/event-status.ts` | Event status and proof deadlines, in Indian time |
 | `lib/events.ts`, `lib/registration.ts` | Display and registration rules as plain, tested functions |
 | `e2e/` | Browser tests, one file per build step |
@@ -87,6 +92,12 @@ and Playwright.
 
 ## Known gaps
 
+- `/dashboard` is a placeholder (greeting and Log out) until Step 7.
+- Google sign-in is built but hidden until `AUTH_GOOGLE_ENABLED=true`. Google accounts skip the 18+ tick and the
+  mobile number: ask for both at checkout (Step 6).
+- Phone codes are not sent: a mobile number finds the account, and the code goes to its email.
+- No rate limits or Turnstile on the forms yet (Step 12); Supabase's own limits apply.
+
 - Links to pages from later steps show "not found": How it works, Contact, Teams, Gallery, Reviews, Privacy, Shipping
   policy, Log in, Checkout and Dashboard.
 - "Notify me" forms save the email, but nothing sends emails until Step 11.
@@ -98,12 +109,22 @@ and Playwright.
 - `/terms` was built before design 12 (Terms) arrived and follows the FAQ page's style; it still needs aligning with design 12.
 - The spec's original Claude Doc still has 27 suggested fixes waiting to be accepted. `docs/SPEC.md` already includes them.
 
-## What Step 5 needs from the owner
+## Connecting Supabase (not done yet)
 
 1. Create a Supabase project in the **Mumbai** region (`ap-south-1`).
-2. Copy `.env.example` to `.env.local` and paste in the connection string. Never put keys in a chat or in Git.
+2. Copy `.env.example` to `.env.local` and fill in `DATABASE_URL`, `NEXT_PUBLIC_SUPABASE_URL` and
+   `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Never put keys in a chat or in Git.
 3. Run `npm run db:migrate`, then `npm run db:seed`.
-4. For Google sign-in, create a Google OAuth client. This can come later.
+4. In Supabase > Authentication:
+   - URL configuration: Site URL = the site's address; add `<site>/auth/callback` to the redirect URLs.
+   - Email templates: "Confirm signup" and "Magic link" must show the code `{{ .Token }}` (not a link).
+     "Reset password" must link to `{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=recovery`.
+   - Email OTP length 6. Set up custom SMTP before launch (Supabase's own sender is heavily rate-limited).
+5. For Google sign-in later: create a Google OAuth client, turn on the Google provider in Supabase, then set
+   `AUTH_GOOGLE_ENABLED=true`.
+
+Then sign up once on the real project and check the code email arrives: the code and reset paths were tested only
+against the local stand-in.
 
 ## Git on the owner's computer
 
@@ -115,9 +136,9 @@ after every step, once `npm run check` and `npm run test:e2e` pass.
 **In Claude Code, opened in `C:\Streion`:**
 
 ```text
-Read CLAUDE.md, docs/HANDOFF.md and the Step 5 row of docs/SPEC.md with the sections it refers to. Compare with the
-designs 08a and 08b in docs/design/previews/. List the files you will create or change and any questions, then build
-Step 5. Finish by running npm run check and npm run test:e2e.
+Read CLAUDE.md, docs/HANDOFF.md and the Step 6 row of docs/SPEC.md with the sections it refers to. Compare with
+design 09 in docs/design/previews/. List the files you will create or change and any questions, then build
+Step 6. Finish by running npm run check and npm run test:e2e.
 ```
 
 **In a chat without the project folder,** attach this file and `docs/SPEC.md`, then say what you want to work on:

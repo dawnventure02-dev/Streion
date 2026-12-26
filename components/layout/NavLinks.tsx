@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import type { NavItem } from "@/lib/site";
 import { Icon } from "@/components/ui/Icon";
@@ -49,8 +49,8 @@ function NavList({ items, pathname }: { items: readonly NavItem[]; pathname: str
   );
 }
 
-/** Mobile menu: a menu button that opens the same links in a panel under the bar. */
-export function MobileMenu({ items }: { items: readonly NavItem[] }) {
+/** Mobile menu: a menu button that opens the same links in a panel under the bar, then the account buttons. */
+export function MobileMenu({ items, actions }: { items: readonly NavItem[]; actions: ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="lg:hidden">
@@ -79,14 +79,7 @@ export function MobileMenu({ items }: { items: readonly NavItem[] }) {
               </li>
             ))}
           </ul>
-          <div className="mt-4 flex gap-3">
-            <Link href="/login" className="inline-flex h-12 flex-1 items-center justify-center rounded-full border-[1.2px] border-line font-semibold">
-              Log in
-            </Link>
-            <Link href="/events" className="inline-flex h-12 flex-1 items-center justify-center rounded-full bg-ink font-semibold text-white">
-              Join a run
-            </Link>
-          </div>
+          <div className="mt-4 flex gap-3">{actions}</div>
         </nav>
       ) : null}
     </div>

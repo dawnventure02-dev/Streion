@@ -225,14 +225,17 @@ export const profiles = pgTable(
       .unique()
       .references(() => authUsers.id, { onDelete: "cascade" }),
     fullName: text("full_name").notNull(),
-    phone: text("phone"),
+    phone: text("phone"), // "+91" and 10 digits (lib/auth-rules.ts); unique, because it can be used to log in
     bibName: text("bib_name"),
     emailOptIn: boolean("email_opt_in").notNull().default(false),
     galleryConsent: boolean("gallery_consent").notNull().default(false),
     adultConfirmedAt: ts("adult_confirmed_at"), // the 18+ tick at sign-up (DPDP Act)
     role: userRole("role").notNull().default("runner"),
   },
-  (t) => [ownerRead("profiles_owner_read", isMine(t.userId))],
+  (t) => [
+    ownerRead("profiles_owner_read", isMine(t.userId)),
+    uniqueIndex("profiles_phone_key").on(t.phone).where(sql`${t.phone} is not null`),
+  ],
 );
 
 export const addresses = pgTable(

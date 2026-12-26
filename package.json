@@ -18,6 +18,8 @@
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.1",
     "drizzle-orm": "^0.45.4",
     "next": "16.5.1",
     "postgres": "^4.3.0",

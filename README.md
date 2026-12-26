@@ -61,4 +61,5 @@ so the schema is tested without a Supabase project.
 | 2. Database schema, row-level security and seed data | Done (tested on PGlite; run on Supabase once connected) |
 | 3. Public pages: Home, Events, Collection, FAQ, Terms | Done |
 | 4. Event detail page with the Register section | Done |
-| 5. Sign up, log in, password reset | Next (needs a Supabase project) |
+| 5. Sign up, log in, one-time codes, password reset | Done (local stand-in; Supabase once connected) |
+| 6. Checkout with Razorpay | Next |

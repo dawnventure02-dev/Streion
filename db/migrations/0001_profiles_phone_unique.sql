@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "profiles_phone_key" ON "profiles" USING btree ("phone") WHERE "profiles"."phone" is not null;

@@ -74,13 +74,15 @@ type TextFieldProps = Omit<ComponentProps<"input">, "id"> & {
   hint?: string;
   forceFocus?: boolean;
   id?: string;
+  /** Inside the box, after the input (e.g. a show-password button). */
+  trailing?: ReactNode;
 };
 
-export function Field({ label, icon, error, hint, forceFocus, className, id, ...inputProps }: TextFieldProps) {
+export function Field({ label, icon, error, hint, forceFocus, className, id, trailing, ...inputProps }: TextFieldProps) {
   const autoId = useId();
   const fieldId = id ?? autoId;
   return (
-    <FieldFrame id={fieldId} label={label} icon={icon} error={error} hint={hint} forceFocus={forceFocus} className={className}>
+    <FieldFrame id={fieldId} label={label} icon={icon} error={error} hint={hint} forceFocus={forceFocus} className={className} trailing={trailing}>
       <input
         id={fieldId}
         aria-invalid={error ? true : undefined}

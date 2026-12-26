@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { Logo } from "@/components/brand/Logo";
-import { Button } from "@/components/ui/Button";
+import { AccountActions, LoggedOutActions, LoggedOutMobileActions, MobileAccountActions } from "./AccountActions";
 import { MAIN_NAV } from "@/lib/site";
 import { MobileMenu, NavLinks, NavLinksStatic } from "./NavLinks";
 
@@ -9,7 +9,7 @@ export type Announcement = { text: string; link?: { label: string; href: string 
 
 /**
  * Announcement bar (pastel, 40 px) + nav bar (white, 76 px).
- * Auth state (Log in vs. My dashboard) arrives in Step 5.
+ * Right side: Log in + Join a run, or My dashboard + avatar once logged in (AccountActions).
  */
 export function Header({ announcement }: { announcement?: Announcement | null }) {
   return (
@@ -36,14 +36,18 @@ export function Header({ announcement }: { announcement?: Announcement | null })
             </Suspense>
           </nav>
           <div className="hidden items-center gap-6 lg:flex">
-            <Link href="/login" className="rounded-sm text-[15px] font-semibold text-ink hover:text-link">
-              Log in
-            </Link>
-            <Button href="/events" size="sm">
-              Join a run
-            </Button>
+            <Suspense fallback={<LoggedOutActions />}>
+              <AccountActions />
+            </Suspense>
           </div>
-          <MobileMenu items={MAIN_NAV} />
+          <MobileMenu
+            items={MAIN_NAV}
+            actions={
+              <Suspense fallback={<LoggedOutMobileActions />}>
+                <MobileAccountActions />
+              </Suspense>
+            }
+          />
         </div>
       </div>
     </header>

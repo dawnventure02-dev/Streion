@@ -40,4 +40,12 @@ Event page (Step 4):
 - Postcard stories never leave the server before registration: getEventDetail selects place and state only.
 - On dynamic routes, read `params` inside Suspense with a skeleton. An unknown slug then shows "not found" with noindex, but status 200.
 
+Auth (Step 5):
+- All auth goes through lib/auth (getAuth, getCurrentUser, requireUser). Two backends behind one interface (lib/auth/types.ts): Supabase when NEXT_PUBLIC_SUPABASE_URL and _PUBLISHABLE_KEY are set, else a local in-memory stand-in (lib/auth/local.ts) whose emails show at /dev/outbox. DATABASE_URL without Supabase keys is refused.
+- Pages read the session inside Suspense (it reads cookies). Protected pages call requireUser; proxy.ts only redirects early and refreshes Supabase cookies, it is not the security check.
+- Pure rules (email, +91 mobile, codes, safe `next` redirects, password rule) live in lib/auth-rules.ts with tests. Always pass `next` through safeNextPath.
+- A code's email travels in the streion_pending cookie, never in the URL. profiles.phone is unique (mobile + password log-in looks up the email).
+- Next.js keeps the previous page mounted but hidden after client navigation: in e2e tests filter locators with { visible: true }. Don't wait for "networkidle" after a log-in redirect (a background prefetch can stay open ~25 s); step5.spec.ts waits for hydration instead.
+- Reading the clock in a server component or auth code needs `await io()` (from next/cache) first.
+
 @AGENTS.md
