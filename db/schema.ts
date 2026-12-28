@@ -5,7 +5,8 @@
  * - Every table has RLS on. Policies only ever grant SELECT: nothing can be written through
  *   Supabase's public Data API. All writes go through server code (Drizzle), which connects as the
  *   table owner and therefore skips RLS, so server code must check ownership itself.
- * - Public content (regions, published events, FAQ, approved reviews and photos) is readable by anyone.
+ * - Public content (regions, published events, FAQ, stories) is readable by anyone. Reviews and photos are not:
+ *   pages read them through the server, which leaves out account ids and checks consent.
  * - Personal rows (registrations, orders, proofs, shipments...) are readable only by their owner.
  * - Tables with no policy (products, audit_log, enquiries...) are invisible to the Data API.
  *
@@ -195,7 +196,7 @@ export const eventFaq = pgTable(
     question: text("question").notNull(),
     answer: text("answer").notNull(),
   },
-  (t) => [unique("event_faq_event_position").on(t.eventId, t.position), publicRead("event_faq_public_read")],
+  (t) => [unique("event_faq_event_position").on(t.eventId, t.position), publicRead("event_faq_public_read", sql`exists (select 1 from events e where e.id = ${t.eventId} and e.is_published)`)],
 );
 
 /** Prices. Server-only: no policy, so the Data API can never read them. */
@@ -568,7 +569,7 @@ export const reviews = pgTable(
   },
   (t) => [
     check("reviews_stars_1_to_5", sql`${t.stars} between 1 and 5`),
-    publicRead("reviews_public_read", sql`${t.status} = 'approved'`),
+    // No public policy: the site shows approved ones through the server, without account ids.
     ownerRead("reviews_owner_read", isMine(t.userId)),
   ],
 );
@@ -589,7 +590,7 @@ export const galleryPhotos = pgTable(
   },
   (t) => [
     check("gallery_photos_need_consent", sql`${t.consent}`),
-    publicRead("gallery_photos_public_read", sql`${t.status} = 'approved'`),
+    // No public policy: the server also checks that the runner still agrees (profiles.gallery_consent).
     ownerRead("gallery_photos_owner_read", isMine(t.userId)),
   ],
 );
@@ -637,7 +638,7 @@ export const announcements = pgTable(
   },
   (t) => [
     check("announcements_dates_in_order", sql`${t.startsAt} < ${t.endsAt}`),
-    publicRead("announcements_public_read"),
+    publicRead("announcements_public_read", sql`${t.startsAt} <= now()`),
   ],
 );
 

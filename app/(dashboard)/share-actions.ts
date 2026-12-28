@@ -1,6 +1,7 @@
 "use server";
 
-import { refresh, updateTag } from "next/cache";
+import { refresh } from "next/cache";
+import { refreshTags } from "@/lib/refresh-tags";
 import { getDb } from "@/db";
 import { requireUser } from "@/lib/auth";
 import { parsePhoto, parseReview } from "@/lib/community/rules";
@@ -55,7 +56,7 @@ export async function sendPhoto(fd: FormData): Promise<SaveState> {
     return saved === "saved" ? null : saved === "too_many" ? "Ten of your photos are waiting for us already. Please try again later." : "You can share photos once you’ve finished a run.";
   });
   if (result.error || result.message) return { ok: false, errors: result.error ? { file: result.error } : undefined, message: result.message, values };
-  updateTag("gallery"); // sharing turns the gallery setting on, which shows earlier approved photos again
+  refreshTags("gallery"); // sharing turns the gallery setting on, which shows earlier approved photos again
   refresh();
   return { ok: true, message: "Thank you. We’ll check it and add it to the gallery." };
 }
@@ -68,6 +69,6 @@ export async function takeDown(kind: "review" | "photo", id: string): Promise<vo
     await removeFiles("proofs", [path]);
     await removeFiles("gallery", [path]);
   }
-  updateTag(kind === "review" ? "reviews" : "gallery");
+  refreshTags(kind === "review" ? "reviews" : "gallery");
   refresh();
 }

@@ -29,6 +29,13 @@
       "when": 1798482053316,
       "tag": "0003_invoice_buyer",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798484398421,
+      "tag": "0004_aberrant_shinko_yamashiro",
+      "breakpoints": true
     }
   ]
 }

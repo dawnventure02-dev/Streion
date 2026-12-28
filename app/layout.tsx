@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, DM_Sans } from "next/font/google";
+import { CookieNotice } from "@/components/layout/CookieNotice";
+import { SITE_URL } from "@/lib/site-url";
 import "./globals.css";
 
 const bricolage = Bricolage_Grotesque({
@@ -15,6 +17,10 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  alternates: { canonical: "./" },
+  openGraph: { siteName: "Streion", type: "website", locale: "en_IN" },
+  twitter: { card: "summary_large_image" },
   title: {
     default: "Streion: run India, one region at a time",
     template: "%s | Streion",
@@ -26,7 +32,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en-IN" className={`${bricolage.variable} ${dmSans.variable} h-full`}>
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">{children}<CookieNotice enabled={process.env.NEXT_PUBLIC_ANALYTICS === "1"} /></body>
     </html>
   );
 }

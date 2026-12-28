@@ -114,6 +114,24 @@ describe("row-level security (Supabase Data API)", () => {
     expect(await countAs("anon", null, "faq")).toBe(16);
   });
 
+  test("drafts, future announcements, reviews and photos stay behind the server", async () => {
+    await client.exec(`
+      insert into event_faq (event_id, position, question, answer) select id, 1, 'Draft?', 'Yes' from events where slug = 'holi-colour-run-2027';
+      insert into announcements (text, starts_at, ends_at) values ('Secret launch', now() + interval '1 day', now() + interval '2 days');
+      insert into reviews (user_id, registration_id, stars, text, status) select user_id, id, 5, 'Great', 'approved' from registrations where user_id = '${ALICE}';
+      insert into gallery_photos (user_id, category, file_path, consent, status) values ('${ALICE}', 'medals', 'a.jpg', true, 'approved');`);
+    expect((await client.query(`select 1 from event_faq where question = 'Draft?'`)).rows).toHaveLength(1);
+    const visible = await asApi<{ question: string }>("anon", null, "select question from event_faq");
+    expect(visible.length).toBeGreaterThan(0);
+    expect(visible.map((r) => r.question)).not.toContain("Draft?");
+    expect(await asApi("anon", null, "select 1 from announcements where text = 'Secret launch'")).toEqual([]);
+    for (const table of ["reviews", "gallery_photos"]) {
+      expect(await countAs("anon", null, table)).toBe(0);
+      expect(await countAs("authenticated", BOB, table)).toBe(0);
+      expect(await countAs("authenticated", ALICE, table)).toBe(1);
+    }
+  });
+
   test("prices and private tables are never readable", async () => {
     for (const table of ["products", "audit_log", "invoice_counters", "contact_messages", "allowed_proof_domains"]) {
       expect(await countAs("anon", null, table)).toBe(0);

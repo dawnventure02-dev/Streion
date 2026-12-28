@@ -13,6 +13,7 @@ import {
   verifyCode,
   type FormState,
 } from "@/app/(auth)/actions";
+import { Turnstile } from "@/components/forms/Turnstile";
 import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Field } from "@/components/ui/Field";
@@ -125,6 +126,7 @@ export function SignUpForm() {
           I am 18 or older
         </Checkbox>
       </div>
+      <Turnstile answer={state} />
       <Button type="submit" size="lg" disabled={pending} className="mt-1 w-full">
         {pending ? "Creating account…" : "Create account"}
       </Button>

@@ -10,11 +10,12 @@ import {
   passwordProblem,
   safeNextPath,
 } from "@/lib/auth-rules";
+import { NOT_HUMAN, passesBotCheck, TOO_MANY, tooMany } from "@/lib/guard";
 import type { AuthFailure } from "@/lib/auth/types";
 
 /**
  * Sign up, log in, one-time codes and password reset (designs 08a, 08b).
- * Rate limits and Turnstile come in Step 12; the providers' own limits apply until then.
+ * Tries are limited per account and per network (lib/guard.ts), on top of the providers' own limits.
  */
 
 export type FormState = {
@@ -56,6 +57,8 @@ export async function signUp(_prev: FormState, fd: FormData): Promise<FormState>
   if (fd.get("adult") !== "on") fieldErrors.adult = "Streion accounts are for adults. School runs are registered by a teacher or parent.";
   if (Object.keys(fieldErrors).length > 0 || !email || !phone) return { fieldErrors, values };
 
+  if (!(await passesBotCheck(fd))) return { error: NOT_HUMAN, values };
+  if (await tooMany("signup", email)) return { error: TOO_MANY, values };
   const auth = await getAuth();
   const result = await auth.signUp(email, password);
   if (!result.ok) {
@@ -87,6 +90,8 @@ export async function logIn(_prev: FormState, fd: FormData): Promise<FormState> 
   const values = { identifier: text(fd, "identifier") };
   const password = String(fd.get("password") ?? "");
   const next = safeNextPath(fd.get("next"));
+  // Before the look-up, so this form can't be used to test which numbers have accounts.
+  if (await tooMany("login", values.identifier.toLowerCase().slice(0, 254))) return { error: TOO_MANY, values };
   const found = await identifierEmail(values.identifier);
   if ("error" in found) return { fieldErrors: { identifier: found.error }, values };
   if (!password) return { fieldErrors: { password: "Enter your password." }, values };
@@ -108,6 +113,7 @@ export async function logIn(_prev: FormState, fd: FormData): Promise<FormState> 
 
 export async function sendLoginCode(_prev: FormState, fd: FormData): Promise<FormState> {
   const values = { identifier: text(fd, "identifier") };
+  if (await tooMany("code", values.identifier.toLowerCase().slice(0, 254))) return { error: TOO_MANY, values };
   const found = await identifierEmail(values.identifier);
   if ("error" in found) return { fieldErrors: { identifier: found.error }, values };
   const result = await (await getAuth()).sendCode(found.email, "login");
@@ -121,6 +127,7 @@ export async function verifyCode(_prev: FormState, fd: FormData): Promise<FormSt
   if (!pending) return { error: "This page has expired. Log in again to get a new code." };
   const code = normalizeCode(fd.get("code"));
   if (!code) return { fieldErrors: { code: "Enter the 6 digits from the email." } };
+  if (await tooMany("verify", pending.email)) return { error: TOO_MANY };
   const result = await (await getAuth()).verifyCode(pending.email, code);
   if (!result.ok) return result.reason === "invalid_code" ? { fieldErrors: { code: GENERIC.invalid_code } } : { error: GENERIC[result.reason] };
   await clearPending();
@@ -130,6 +137,7 @@ export async function verifyCode(_prev: FormState, fd: FormData): Promise<FormSt
 export async function resendCode(): Promise<FormState> {
   const pending = await getPending();
   if (!pending) return { error: "This page has expired. Log in again to get a new code." };
+  if (await tooMany("code", pending.email)) return { error: TOO_MANY };
   const result = await (await getAuth()).sendCode(pending.email, pending.purpose);
   return result.ok ? { message: "We sent a new code. It replaces the old one." } : { error: GENERIC[result.reason] };
 }
@@ -138,6 +146,7 @@ export async function requestPasswordReset(_prev: FormState, fd: FormData): Prom
   const values = { email: text(fd, "email") };
   const email = normalizeEmail(values.email);
   if (!email) return { fieldErrors: { email: "Enter the email address you signed up with." }, values };
+  if (await tooMany("code", email)) return { error: TOO_MANY, values };
   const result = await (await getAuth()).sendPasswordReset(email, await siteOrigin());
   if (!result.ok) return { error: GENERIC[result.reason], values };
   // The same answer whether or not the account exists.

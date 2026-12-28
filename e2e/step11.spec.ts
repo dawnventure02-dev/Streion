@@ -58,11 +58,17 @@ test("a finisher's review and photo appear after approval, and disappear when de
     await item.getByRole("button", { name: "Approve" }).click();
     await expect(item).toHaveCount(0);
   }
-  await open(visitor, "/reviews");
-  await expect(visitor.getByText(words, { exact: false })).toBeVisible();
+  await expect(async () => {
+    await open(visitor, "/reviews");
+    await expect(visitor.getByText(words, { exact: false })).toBeVisible({ timeout: 500 });
+  }).toPass({ timeout: 10_000 });
   await expect(visitor.getByText("Aarav S.").first()).toBeVisible();
   await expect(visitor.locator("main")).not.toContainText("Sharma");
-  await open(visitor, "/gallery");
+  // Pages being built during the approval are cleared a few seconds later (lib/refresh-tags.ts).
+  await expect(async () => {
+    await open(visitor, "/gallery");
+    await expect(visitor.getByRole("button", { name: `View photo: ${caption}` })).toBeVisible({ timeout: 500 });
+  }).toPass({ timeout: 10_000 });
   await visitor.getByRole("button", { name: `View photo: ${caption}` }).click();
   const large = visitor.getByRole("dialog").getByRole("img", { name: caption });
   await expect(large).toBeVisible();
@@ -72,8 +78,10 @@ test("a finisher's review and photo appear after approval, and disappear when de
   await open(page, "/dashboard/share");
   await page.locator("li").filter({ hasText: caption }).getByRole("button", { name: "Delete" }).click();
   await expect(page.getByText(caption)).toHaveCount(0);
-  await open(visitor, "/gallery");
-  await expect(visitor.getByText(caption)).toHaveCount(0);
+  await expect(async () => {
+    await open(visitor, "/gallery");
+    await expect(visitor.getByText(caption)).toHaveCount(0, { timeout: 500 });
+  }).toPass({ timeout: 10_000 });
 });
 
 test("contact and team enquiries reach the admin panel", async ({ page, browser }) => {

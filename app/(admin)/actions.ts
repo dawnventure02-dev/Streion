@@ -2,7 +2,7 @@
 
 import { eq } from "drizzle-orm";
 import { authUsers } from "drizzle-orm/supabase";
-import { refresh, updateTag } from "next/cache";
+import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import type { AdminState } from "@/components/admin/AdminForm";
 import { getDb, schema } from "@/db";
@@ -12,13 +12,13 @@ import * as admin from "@/lib/admin/service";
 import { requireRole, siteOrigin, type CurrentUser } from "@/lib/auth";
 import { sendEmail } from "@/lib/email";
 import { messages } from "@/lib/email/messages";
+import { refreshTags, type Tag } from "@/lib/refresh-tags";
 import { moveFile } from "@/lib/storage";
 import { parseDistance } from "@/lib/proofs/rules";
 import { ProofError, reviewProof, type Decision } from "@/lib/proofs/service";
 
 /** Admin actions. Each checks the role first; lib/admin/service.ts writes the audit log. */
 
-type Tag = "events" | "products" | "announcements" | "gallery" | "reviews";
 const reader = (fd: FormData) => (name: string) => String(fd.get(name) ?? "");
 const fail = (message: string): AdminState => ({ ok: false, message });
 
@@ -27,7 +27,7 @@ async function perform(roles: ("admin" | "reviewer")[], work: (db: Db, user: Cur
   try {
     const result = await work(await getDb(), user);
     if (typeof result !== "string") return fail(result.error);
-    for (const tag of tags) updateTag(tag);
+    if (tags.length) refreshTags(...tags);
     refresh();
     return { ok: true, message: result };
   } catch (e) {

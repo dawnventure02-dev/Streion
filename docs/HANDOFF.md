@@ -1,6 +1,6 @@
 # Streion: handoff notes
 
-Last updated 19 December 2026. Everything a new chat or a new developer needs to carry on.
+Last updated 29 December 2026. Everything a new chat or a new developer needs to carry on.
 
 ## What Streion is
 
@@ -16,20 +16,21 @@ send proof (a Strava link or a screenshot), and receive a metal medal. The eight
 
 ## Where the build stands
 
-| Step | What | Status |
-| --- | --- | --- |
-| 1 | Setup, design tokens, base components, `/styleguide` | Done |
-| 2 | Database schema, row-level security, seed data | Done, but never run on a real Supabase project |
-| 3 | Home, Events, The Collection, FAQ, Terms | Done |
-| 4 | Event pages (`/events/[slug]`) with the Register section | Done |
-| 5 | Sign up, log in, one-time codes, password reset | Done with the local stand-in; not yet run on Supabase |
-| 6 | Checkout with Razorpay (test mode) | **Next** |
-| 7 | Dashboard | To do |
-| 8 | Proof submission and reminders | To do |
-| 9 | Admin panel | To do |
-| 10 | Shipping and certificates | To do |
-| 11 | Reviews, gallery, Notify me emails, remaining pages | To do |
-| 12 | Launch hardening | To do |
+All 12 steps are built. Everything passes its tests on this computer, using stand-ins for the outside services.
+**Nothing has yet run against a real Supabase, Razorpay or Resend account.**
+
+| Step | What |
+| --- | --- |
+| 1 to 4 | Design system, database, Home, Events, Collection, FAQ, event pages |
+| 5 | Sign up, log in, one-time codes, password reset |
+| 6 | Checkout, season passes, payment confirmation and webhook (Razorpay) |
+| 7, 8 | Dashboard, proof submission, daily job for reminders and deadlines |
+| 9 | Admin panel: proofs, registrations, shipments, events, products, promotions, moderation, users, messages, audit log |
+| 10 | Certificates, e-bibs, receipts (PDF), manual tracking, damage reports |
+| 11 | Reviews, gallery, stories, How it works, Teams, About, Contact, policies |
+| 12 | Rate limits, bot check, security headers, sitemap, share pictures, cookie notice, accessibility tests |
+
+Lighthouse on this computer (29 December 2026): Home and an event page score 99 to 100 in every category.
 
 ## Run it
 
@@ -59,6 +60,11 @@ and Playwright.
 | `db/` | Schema, migration, seed content, and the in-memory database |
 | `lib/queries.ts` | Every cached read for the public pages. Never selects a price |
 | `lib/prices.ts` | The only code that reads prices for display (server only) |
+| `app/(checkout)/`, `lib/orders/`, `lib/payments/` | Checkout, orders, Razorpay and its webhook |
+| `app/(dashboard)/`, `app/(admin)/` | The runner's dashboard and the admin panel |
+| `lib/community/`, `lib/storage/`, `lib/jobs/`, `lib/pdf/`, `lib/email/` | Reviews and photos, uploads, the daily job, PDFs, emails |
+| `lib/guard.ts`, `lib/rate-limit.ts` | Limits on repeated tries, and the bot check |
+| `lib/refresh-tags.ts` | Refreshes cached pages after a change |
 | `lib/auth/`, `lib/auth-rules.ts` | Log-in: Supabase or the local stand-in behind one interface, plus the plain rules |
 | `app/(auth)/` | Sign up, log in, code, verify, forgot and reset pages, and their server actions |
 | `lib/event-status.ts` | Event status and proof deadlines, in Indian time |
@@ -78,42 +84,59 @@ and Playwright.
   check ownership itself.
 - **Checkout** receives the runner's choices in the link, never an amount. It must read the price again on the server.
 
+## Before launch
+
+Accounts and keys (all listed, with notes, in `.env.example`; never put a key in a chat or in Git):
+
+- [ ] **Supabase**, Mumbai region: database address, publishable key, secret key. Create two storage buckets: `proofs`
+      (private) and `gallery` (public). Steps below.
+- [ ] **Razorpay**: test keys first, then live keys. Webhook to `<site>/api/razorpay/webhook` for `payment.authorized`,
+      `payment.captured` and `payment.failed`.
+- [ ] **Resend**: a verified domain and a sender address.
+- [ ] `CRON_SECRET`, `SUPPORT_EMAIL`, `NEXT_PUBLIC_SITE_URL`, and the four `BUSINESS_*` values for GST invoices.
+- [ ] Optional: Cloudflare **Turnstile** keys (bot check) and `NEXT_PUBLIC_ANALYTICS=1` (Vercel Web Analytics).
+- [ ] **Vercel Pro**: the free plan does not allow commercial sites.
+- [ ] First admin: sign up on the site, then run `npm run db:role -- you@example.com admin`.
+
+Backups: Supabase Pro makes daily database backups; the free plan makes none. Backups do not include files in Storage, so
+download the two buckets from time to time. Try one restore into a spare project before launch.
+
+Content to confirm:
+
+- [ ] Prices for the t-shirt, the board and festival runs (drafts now)
+- [ ] Festival dates (estimated). Holi Colour Run is unpublished; Republic Day Run is open although the calendar lists it as undecided
+- [ ] The eight stories and the postcards: place facts need checking
+- [ ] Terms, Privacy and Shipping policy: drafts, need a lawyer. They follow design 12 (all registrations final, money back only
+      if Streion cancels an event); the Season 1 calendar's "no refund after Medal 1 ships" was not used
+- [ ] Medal and board artwork still shows the old region names and numbers; the Konkan medal still shows the White Rann
+- [ ] Social links and WhatsApp number (`lib/site.ts`)
+
+Test on the real services once connected: a code email, a password reset, a test payment and its webhook, a screenshot upload,
+an iPhone HEIC photo, approving a gallery photo, deleting an account.
+
 ## Decisions still open
 
-- [ ] Final prices (drafts in use: ₹799 region, ₹699 festival, ₹399 t-shirt, ₹999 board) and whether the board is free after all eight
-- [ ] Region opening dates, and whether past regions reopen
 - [ ] Whether cycling counts, and its distances
 - [ ] Whether expired or rejected registrations keep their postcards (now: no). `db/schema.ts`, `postcards`
 - [ ] Which event Home features (now: an open special before an upcoming one). `pickFeatured` in `lib/events.ts`
 - [ ] Which distance is selected first (now: 10 km, else the shortest). `defaultDistance` in `lib/registration.ts`
-- [ ] Shiprocket or manual tracking at first
-- [ ] Domain, support email, WhatsApp number and social links (`lib/site.ts`)
-- [ ] SMS provider and DLT registration for phone codes. Start with email codes; DLT takes weeks
+- [ ] SMS provider and DLT registration for phone codes. DLT takes weeks
 
 ## Known gaps
 
-- `/dashboard` is a placeholder (greeting and Log out) until Step 7.
-- Google sign-in is built but hidden until `AUTH_GOOGLE_ENABLED=true`. Google accounts skip the 18+ tick and the
-  mobile number: ask for both at checkout (Step 6).
+- Not connected: Shiprocket (tracking is typed in by hand), SMS, error monitoring (Sentry).
 - Phone codes are not sent: a mobile number finds the account, and the code goes to its email.
-- No rate limits or Turnstile on the forms yet (Step 12); Supabase's own limits apply.
-
-- Links to pages from later steps show "not found": How it works, Contact, Teams, Gallery, Reviews, Privacy, Shipping
-  policy, Log in, Checkout and Dashboard.
-- "Notify me" forms save the email, but nothing sends emails until Step 11.
-- Draft content that needs checking: event dates and stories, FAQ answers, two made-up past events, and the Terms, which
-  need a lawyer.
-- Reviews and gallery show empty states because there is no real content yet.
+- Google sign-in is built but hidden until `AUTH_GOOGLE_ENABLED=true`.
+- Reviews show publicly once there are six approved ones.
+- The security policy allows inline scripts, because pages are built ahead of time and cannot carry a one-time code.
+- Limits per network work only on Vercel; limits per account work everywhere.
 - The "Not sure where to start?" quiz is not specified, so its card links to How it works.
 - On phones, the footer does not fold into accordions and the region cards have no page dots (both are in design 11).
-- `/terms` was built before design 12 (Terms) arrived and follows the FAQ page's style; it still needs aligning with design 12.
-- The spec's original Claude Doc still has 27 suggested fixes waiting to be accepted. `docs/SPEC.md` already includes them.
 
 ## Connecting Supabase (not done yet)
 
 1. Create a Supabase project in the **Mumbai** region (`ap-south-1`).
-2. Copy `.env.example` to `.env.local` and fill in `DATABASE_URL`, `NEXT_PUBLIC_SUPABASE_URL` and
-   `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Never put keys in a chat or in Git.
+2. Copy `.env.example` to `.env.local` and fill in the Supabase values.
 3. Run `npm run db:migrate`, then `npm run db:seed`.
 4. In Supabase > Authentication:
    - URL configuration: Site URL = the site's address; add `<site>/auth/callback` to the redirect URLs.
@@ -122,9 +145,6 @@ and Playwright.
    - Email OTP length 6. Set up custom SMTP before launch (Supabase's own sender is heavily rate-limited).
 5. For Google sign-in later: create a Google OAuth client, turn on the Google provider in Supabase, then set
    `AUTH_GOOGLE_ENABLED=true`.
-
-Then sign up once on the real project and check the code email arrives: the code and reset paths were tested only
-against the local stand-in.
 
 ## Git on the owner's computer
 
@@ -136,9 +156,7 @@ after every step, once `npm run check` and `npm run test:e2e` pass.
 **In Claude Code, opened in `C:\Streion`:**
 
 ```text
-Read CLAUDE.md, docs/HANDOFF.md and the Step 6 row of docs/SPEC.md with the sections it refers to. Compare with
-design 09 in docs/design/previews/. List the files you will create or change and any questions, then build
-Step 6. Finish by running npm run check and npm run test:e2e.
+Read CLAUDE.md and docs/HANDOFF.md. I want to work on: ...
 ```
 
 **In a chat without the project folder,** attach this file and `docs/SPEC.md`, then say what you want to work on:

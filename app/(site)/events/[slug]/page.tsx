@@ -149,7 +149,7 @@ async function EventContent({ slug }: { slug: string }) {
 }
 
 function galleryViews(event: PublicEvent, detail: EventDetail): GalleryView[] {
-  const front = { label: "Front", art: <MedalArt event={event} sizes="(min-width: 1024px) 580px, 90vw" className="h-full" /> };
+  const front = { label: "Front", art: <MedalArt event={event} sizes="(min-width: 1024px) 580px, 90vw" className="h-full" eager /> };
   if (!event.region || !detail.medal) return [front];
   const { name, number, color } = event.region;
   return [

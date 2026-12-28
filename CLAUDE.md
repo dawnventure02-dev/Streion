@@ -33,7 +33,7 @@ Public pages (Step 3):
 - Badge text, buttons, card order and the featured event are pure functions in lib/events.ts.
 - Never put two utilities for the same property on one element (e.g. border-line + border-error): stylesheet order decides, not class order. Pick one per state.
 - Grid columns holding truncated or no-wrap text need `min-w-0` or `minmax(0,1fr)`, or the page scrolls sideways on phones.
-- /terms was built before design 12 (Terms) arrived and follows the FAQ page's style; align it with design 12. Bump lib/legal.ts when the text changes.
+- Terms, Privacy and Shipping policy share components/legal/PolicyPage.tsx (design 12). Bump lib/legal.ts when their text changes.
 
 Event page (Step 4):
 - Prices come only from lib/prices.ts and reach the browser only for open events, inside #register (RegisterSection). Checkout gets the choices in the URL, never an amount, and must read prices again.
@@ -47,5 +47,19 @@ Auth (Step 5):
 - A code's email travels in the streion_pending cookie, never in the URL. profiles.phone is unique (mobile + password log-in looks up the email).
 - Next.js keeps the previous page mounted but hidden after client navigation: in e2e tests filter locators with { visible: true }. Don't wait for "networkidle" after a log-in redirect (a background prefetch can stay open ~25 s); step5.spec.ts waits for hydration instead.
 - Reading the clock in a server component or auth code needs `await io()` (from next/cache) first.
+
+Checkout, dashboard, admin (Steps 6 to 10):
+- Domain code (lib/orders, proofs, admin, community, account, jobs) takes the db as its first argument and has no "server-only", so tests run it on PGlite. Server actions wrap it and check the user (requireUser, requireRole).
+- Every outside service has a real mode (env keys, see .env.example) and a local mode. A new enum value can't be used in the migration that adds it.
+- Local roles: admin...@streion.test and reviewer...@streion.test. Real ones: `npm run db:role -- email admin`.
+- React empties a form after `action=`, even on an error: use keepFields (lib/keep-fields.ts) on forms with drop-downs or files.
+
+Community, launch (Steps 11 and 12):
+- Reviews and photos are private until approved; photos move from the "proofs" bucket to "gallery" on approval.
+- After a change to cached content call refreshTags (lib/refresh-tags.ts), never updateTag alone: a page being built during the change would otherwise be kept. Tests that look for the change on a public page must retry for a few seconds (toPass).
+- A new public form or upload needs tooMany() from lib/guard.ts, and passesBotCheck() if visitors can use it without an account.
+- A new outside address must be added to the Content-Security-Policy in next.config.ts.
+- e2e/step12.spec.ts runs the accessibility rules on every kind of page: add new pages there. Tests run with STREION_TEST_DATES=1.
+- Don't run tsc while `next build` runs (it rewrites .next/types).
 
 @AGENTS.md

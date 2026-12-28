@@ -4,12 +4,12 @@ import { Emblem } from "@/components/ui/Icon";
 import { specialMedal, type PublicEvent } from "@/lib/events";
 import { cn } from "@/lib/cn";
 
-/** A region medal front, or the ribbon medal that stands in for festival and exclusive events. */
-export function MedalArt({ event, sizes, className }: { event: PublicEvent; sizes: string; className?: string }) {
+/** A region medal front, or the ribbon medal that stands in for festival and exclusive events. `eager`: the first big picture on a page. */
+export function MedalArt({ event, sizes, className, eager = false }: { event: PublicEvent; sizes: string; className?: string; eager?: boolean }) {
   if (event.region) {
     return (
       <div className={cn("relative", className)}>
-        <Image src={event.region.medalFrontUrl} alt={`${event.region.name} medal`} fill sizes={sizes} className="object-contain drop-shadow-sm" />
+        <Image src={event.region.medalFrontUrl} alt={`${event.region.name} medal`} fill sizes={sizes} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : "auto"} className="object-contain drop-shadow-sm" />
       </div>
     );
   }

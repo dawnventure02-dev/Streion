@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import { getDb, schema } from "@/db";
 import { requireUser } from "@/lib/auth";
 import type { FieldErrors } from "@/lib/checkout-rules";
+import { TOO_MANY, tooMany } from "@/lib/guard";
 import { parseDistance, parseProofLink } from "@/lib/proofs/rules";
 import { ProofError, submitProof, type ProofInput } from "@/lib/proofs/service";
 import { removeFiles, uploadsEnabled } from "@/lib/storage";
@@ -17,6 +18,7 @@ const UUID = /^[0-9a-f-]{36}$/i;
 export async function startUpload(): Promise<{ ok: true; path: string; url: string } | { ok: false; error: string }> {
   const user = await requireUser("/dashboard/proof");
   if (!uploadsEnabled()) return { ok: false, error: "Uploads aren’t available right now. Paste an activity link instead." };
+  if (await tooMany("upload", user.id)) return { ok: false, error: TOO_MANY };
   return { ok: true, ...(await newUpload(user.id)) };
 }
 
@@ -40,6 +42,7 @@ export async function sendProof(registrationId: string, _prev: ProofState, fd: F
   }
   if (Object.keys(errors).length || claimedDistanceKm === null) return { ok: false, errors, values };
   if (!UUID.test(String(registrationId))) return { ok: false, message: "We couldn’t find this registration.", values };
+  if (await tooMany("proof", user.id)) return { ok: false, message: TOO_MANY, values };
 
   let filePath: string | null = null;
   try {

@@ -32,6 +32,7 @@ export default function PrivacyPage() {
           <ul>
             <li>Supabase: database, log-in and file storage</li>
             <li>Vercel: website hosting</li>
+            <li>Cloudflare: checking that forms are sent by people, not robots</li>
             <li>Razorpay: payments</li>
             <li>Resend: email</li>
             <li>Our courier: your name, address and phone number, to deliver your parcel</li>

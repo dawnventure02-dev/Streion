@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/Icon";
 import { TextArea } from "@/components/ui/TextArea";
+import { Turnstile } from "./Turnstile";
 
 type Action = (prev: EnquiryState, fd: FormData) => Promise<EnquiryState>;
 
@@ -22,6 +23,7 @@ function EnquiryForm({ action, submit, children }: { action: Action; submit: str
   return (
     <form action={run} noValidate className="flex flex-col gap-5 rounded-card border border-line bg-white p-6 md:p-8">
       {children(state?.values ?? {}, state?.errors ?? {})}
+      <Turnstile answer={state} />
       <Button type="submit" disabled={pending} className="self-start">
         {pending ? "Sending…" : submit}
       </Button>

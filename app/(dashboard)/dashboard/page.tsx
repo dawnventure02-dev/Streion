@@ -55,8 +55,9 @@ async function Overview({ searchParams }: Pick<PageProps<"/dashboard">, "searchP
           </h1>
           <p className="mt-1.5 text-[15px] text-ink-2">{new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" }).format(now)}</p>
         </div>
-        <Link href="/dashboard/profile" aria-label="Your profile" className="grid size-12 shrink-0 place-items-center rounded-full bg-pastel text-[14px] font-bold hover:brightness-95">
+        <Link href="/dashboard/profile" className="grid size-12 shrink-0 place-items-center rounded-full bg-pastel text-[14px] font-bold hover:brightness-95">
           {initials(user.fullName)}
+          <span className="sr-only"> Your profile</span>
         </Link>
       </header>
 

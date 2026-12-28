@@ -11,6 +11,7 @@ import { passBySlug } from "@/lib/passes";
 import { describeOrder, handleWebhook, localWebhookSecret, razorpayOrderFor, sendOrderConfirmation } from "@/lib/payments";
 import { paymentMode, razorpayConfig } from "@/lib/payments/config";
 import { signWebhook } from "@/lib/payments/webhook";
+import { TOO_MANY, tooMany } from "@/lib/guard";
 
 /** What the browser needs to open Razorpay's window. */
 export type PaymentStart = {
@@ -34,6 +35,7 @@ export async function placeOrder(target: CheckoutTarget, _prev: CheckoutState, f
   const values = Object.fromEntries([...fd.entries()].filter(([k, v]) => typeof v === "string" && !k.startsWith("$")) as [string, string][]);
   const fail = (error: string): CheckoutState => ({ error, values });
   if (paymentMode() === "off") return fail("Payments aren’t open yet. Please come back soon.");
+  if (await tooMany("checkout", user.id)) return fail(TOO_MANY);
 
   const db = await getDb();
   const [profile] = await db.select().from(schema.profiles).where(eq(schema.profiles.userId, user.id));

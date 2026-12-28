@@ -55,11 +55,5 @@ so the schema is tested without a Supabase project.
 
 ## Build progress
 
-| Step | Status |
-| --- | --- |
-| 1. Project setup, tokens, base components, `/styleguide` | Done |
-| 2. Database schema, row-level security and seed data | Done (tested on PGlite; run on Supabase once connected) |
-| 3. Public pages: Home, Events, Collection, FAQ, Terms | Done |
-| 4. Event detail page with the Register section | Done |
-| 5. Sign up, log in, one-time codes, password reset | Done (local stand-in; Supabase once connected) |
-| 6. Checkout with Razorpay | Next |
+All 12 steps of the build plan are built and tested with local stand-ins. What is left before launch is accounts, keys
+and content: see "Before launch" in [docs/HANDOFF.md](docs/HANDOFF.md).

@@ -1,8 +1,9 @@
 "use server";
 
 import { and, eq } from "drizzle-orm";
-import { refresh, updateTag } from "next/cache";
+import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
+import { refreshTags } from "@/lib/refresh-tags";
 import { getDb, schema } from "@/db";
 import { erasePersonalData } from "@/lib/account/service";
 import { getAuth, requireUser } from "@/lib/auth";
@@ -47,8 +48,8 @@ export async function saveDetails(_prev: SaveState, fd: FormData): Promise<SaveS
   const [taken] = await db.select({ userId: schema.profiles.userId }).from(schema.profiles).where(eq(schema.profiles.phone, phone!));
   if (taken && taken.userId !== user.id) return { ok: false, errors: { phone: "This number is already on another account." }, values };
   await db.update(schema.profiles).set({ fullName, bibName: bibName || null, phone }).where(eq(schema.profiles.userId, user.id));
-  updateTag("reviews"); // reviews and photos show the first name
-  updateTag("gallery");
+  refreshTags("reviews"); // reviews and photos show the first name
+  refreshTags("gallery");
   refresh();
   return { ok: true, message: "Saved.", values };
 }
@@ -72,7 +73,7 @@ export async function saveSetting(name: Setting, on: boolean) {
     .update(schema.profiles)
     .set({ [SETTINGS[name]]: on === true })
     .where(eq(schema.profiles.userId, user.id));
-  if (name === "galleryConsent") updateTag("gallery"); // photos appear or disappear at once
+  if (name === "galleryConsent") refreshTags("gallery"); // photos appear or disappear at once
   refresh();
 }
 
@@ -86,8 +87,8 @@ export async function deleteAccount(_prev: SaveState, fd: FormData): Promise<Sav
   const auth = await getAuth();
   await auth.deleteAccount(user.id, user.email);
   await auth.signOut();
-  updateTag("gallery");
-  updateTag("reviews");
+  refreshTags("gallery");
+  refreshTags("reviews");
   redirect("/account-deleted");
 }
 
