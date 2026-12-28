@@ -36,6 +36,7 @@ export const FOOTER_NAV: readonly { heading: string; links: readonly NavItem[] }
     heading: "Events",
     links: [
       { label: "India series", href: "/events" },
+      { label: "Season passes", href: "/passes" },
       { label: "Festival specials", href: "/events?status=upcoming" },
       { label: "Exclusive runs", href: "/events?status=exclusive" },
       { label: "Team and school runs", href: "/teams" },

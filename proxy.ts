@@ -8,7 +8,7 @@ import { LOCAL_SESSION_COOKIE, supabaseConfig } from "@/lib/auth/config";
  * 2. Sends visitors with no session cookie away from protected pages to /login?next=...
  *    This is a quick, optimistic check: the pages themselves verify the session (requireUser).
  */
-const PROTECTED = ["/dashboard"];
+const PROTECTED = ["/dashboard", "/checkout", "/admin"];
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -33,7 +33,7 @@ export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
   if (!hasSession && PROTECTED.some((p) => path === p || path.startsWith(`${p}/`))) {
     const login = new URL("/login", request.url);
-    login.searchParams.set("next", path);
+    login.searchParams.set("next", path + request.nextUrl.search);
     return NextResponse.redirect(login);
   }
   return response;

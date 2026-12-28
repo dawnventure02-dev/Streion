@@ -4,6 +4,7 @@ import { sql } from "drizzle-orm";
 import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { getDb } from "@/db";
+import { addToOutbox } from "@/lib/outbox";
 import { LOCAL_SESSION_COOKIE } from "./config";
 import type { AuthBackend, AuthResult, AuthUser, CodePurpose } from "./types";
 
@@ -15,7 +16,6 @@ import type { AuthBackend, AuthResult, AuthUser, CodePurpose } from "./types";
 
 type LocalAccount = { id: string; email: string; salt: string; hash: string; confirmed: boolean };
 type PendingCode = { code: string; expiresAt: number; attemptsLeft: number };
-export type OutboxMail = { to: string; subject: string; body: string; sentAt: Date };
 
 const CODE_MINUTES = 10;
 const RESET_MINUTES = 60;
@@ -29,19 +29,7 @@ function freshState() {
     accounts: new Map<string, LocalAccount>(), // by email
     codes: new Map<string, PendingCode>(), // by email
     resetTokens: new Map<string, { email: string; expiresAt: number }>(),
-    outbox: [] as OutboxMail[],
   };
-}
-
-/** The newest emails first (for /dev/outbox and the end-to-end tests). */
-export function localOutbox(): readonly OutboxMail[] {
-  return [...state.outbox].reverse();
-}
-
-function send(to: string, subject: string, body: string) {
-  state.outbox.push({ to, subject, body, sentAt: new Date() });
-  if (state.outbox.length > 50) state.outbox.shift();
-  console.info(`[streion] Local auth email to ${to}: ${subject}\n${body}`);
 }
 
 function hashPassword(password: string, salt = randomBytes(16).toString("hex")) {
@@ -79,7 +67,7 @@ function issueCode(email: string, purpose: CodePurpose) {
   const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
   state.codes.set(email, { code, expiresAt: Date.now() + CODE_MINUTES * 60_000, attemptsLeft: 5 });
   const subject = purpose === "signup" ? "Confirm your Streion account" : "Your Streion log-in code";
-  send(email, subject, `Your code is ${code}. It works for ${CODE_MINUTES} minutes.`);
+  addToOutbox(email, subject, `Your code is ${code}. It works for ${CODE_MINUTES} minutes.`);
 }
 
 export const localAuth: AuthBackend = {
@@ -143,7 +131,7 @@ export const localAuth: AuthBackend = {
     const token = randomBytes(24).toString("base64url");
     state.resetTokens.set(token, { email, expiresAt: Date.now() + RESET_MINUTES * 60_000 });
     const link = `${origin}/auth/callback?token_hash=${token}&type=recovery`;
-    send(email, "Reset your Streion password", `Open this link to choose a new password: ${link}`);
+    addToOutbox(email, "Reset your Streion password", `Open this link to choose a new password: ${link}`);
     return { ok: true };
   },
 

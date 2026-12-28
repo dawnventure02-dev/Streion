@@ -14,6 +14,7 @@ import {
   type FormState,
 } from "@/app/(auth)/actions";
 import { Button } from "@/components/ui/Button";
+import { Checkbox } from "@/components/ui/Checkbox";
 import { Field } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/Icon";
 import { PASSWORD_HINT } from "@/lib/auth-rules";
@@ -82,24 +83,6 @@ function FormMessage({ state }: { state: FormState }) {
     <p role="status" className={cn("min-h-5 text-small", state?.message ? "text-mint-dark" : "text-error-ink")}>
       {state?.error ?? state?.message}
     </p>
-  );
-}
-
-function Checkbox({ name, children, defaultChecked, error }: { name: string; children: React.ReactNode; defaultChecked?: boolean; error?: string }) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <label className="flex cursor-pointer items-start gap-3 text-[16px] leading-6 text-ink">
-        <input
-          type="checkbox"
-          name={name}
-          defaultChecked={defaultChecked}
-          aria-invalid={error ? true : undefined}
-          className="mt-0.5 size-5 shrink-0 cursor-pointer rounded-[5px] accent-ink"
-        />
-        <span>{children}</span>
-      </label>
-      {error ? <p className="pl-8 text-caption text-error-ink">{error}</p> : null}
-    </div>
   );
 }
 

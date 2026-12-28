@@ -25,7 +25,7 @@ export default function OutboxPage() {
 async function Mails() {
   await connection();
   if (authMode() !== "local") notFound();
-  const { localOutbox } = await import("@/lib/auth/local");
+  const { localOutbox } = await import("@/lib/outbox");
   const mails = localOutbox();
   if (mails.length === 0) return <p className="mt-8 text-ink-2">Nothing yet.</p>;
   return (
