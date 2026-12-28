@@ -48,7 +48,13 @@ async function History() {
                 <span className="block text-[15px] font-semibold">{items.join(", ")}</span>
                 <span className="text-ink-2">{formatDay(invoice?.issuedAt ?? order.createdAt)}</span>
               </span>
-              <span className="text-ink-2">{invoice ? `Receipt ${invoice.invoiceNumber}` : "Covered by your pass"}</span>
+              {invoice ? (
+                <a href={`/api/documents/receipt/${order.id}`} target="_blank" className="font-semibold text-link underline">
+                  Receipt {invoice.invoiceNumber}
+                </a>
+              ) : (
+                <span className="text-ink-2">Covered by your pass</span>
+              )}
             </li>
           ))}
         </ul>

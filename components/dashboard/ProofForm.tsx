@@ -4,43 +4,26 @@ import { useActionState, useRef, useState } from "react";
 import { sendProof, startUpload, type ProofState } from "@/app/(dashboard)/proof-actions";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
+import { FilePicker, uploadImage } from "@/components/ui/FilePicker";
 import { FilterChips } from "@/components/ui/FilterChips";
-import { Icon } from "@/components/ui/Icon";
-
-const MAX_BYTES = 10 * 1024 * 1024;
 
 /** One activity at a time: a link, or a screenshot that goes straight to private storage. */
 export function ProofForm({ registrationId, minDate, maxDate, uploads }: { registrationId: string; minDate: string; maxDate: string; uploads: boolean }) {
   const [state, action, pending] = useActionState<ProofState, FormData>(submit, null);
   const [kind, setKind] = useState("link");
-  const [file, setFile] = useState<File | null>(null);
-  const input = useRef<HTMLInputElement>(null);
+  const file = useRef<HTMLInputElement>(null);
   const v = state?.values ?? {};
   const e = state?.errors ?? {};
 
   async function submit(previous: ProofState, fd: FormData): Promise<ProofState> {
-    const values = { url: String(fd.get("url") ?? ""), distance: String(fd.get("distance") ?? ""), date: String(fd.get("date") ?? "") };
-    fd.delete("file");
     if (kind === "screenshot") {
-      if (!file) return { ok: false, errors: { file: "Choose a screenshot first." }, values };
-      if (file.size > MAX_BYTES) return { ok: false, errors: { file: "This file is over 10 MB. Choose a smaller one." }, values };
-      try {
-        const upload = await startUpload();
-        if (!upload.ok) return { ok: false, errors: { file: upload.error }, values };
-        const response = await fetch(upload.url, { method: "PUT", body: file, headers: { "Content-Type": file.type || "application/octet-stream" } });
-        if (!response.ok) throw new Error("upload failed");
-        fd.set("path", upload.path);
-      } catch {
-        return { ok: false, errors: { file: "The upload didn’t finish. Check your connection and try again." }, values };
-      }
+      const values = { url: "", distance: String(fd.get("distance") ?? ""), date: String(fd.get("date") ?? "") };
+      const uploaded = await uploadImage(file.current?.files?.[0], startUpload);
+      if ("error" in uploaded) return { ok: false, errors: { file: uploaded.error }, values };
+      fd.set("path", uploaded.path);
     }
     fd.set("kind", kind);
-    const result = await sendProof(registrationId, previous, fd);
-    if (result?.ok) {
-      setFile(null);
-      if (input.current) input.current.value = "";
-    }
-    return result;
+    return sendProof(registrationId, previous, fd);
   }
 
   return (
@@ -70,15 +53,7 @@ export function ProofForm({ registrationId, minDate, maxDate, uploads }: { regis
           hint="Strava, Garmin Connect or Nike Run Club. Make sure the activity isn’t private."
         />
       ) : (
-        <div className="flex flex-col gap-2">
-          <label className="flex min-h-[120px] cursor-pointer flex-col items-center justify-center gap-2 rounded-input border-2 border-dashed border-pastel-deep bg-mist px-4 py-6 text-center has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-link">
-            <Icon name="upload" size={24} />
-            <span className="font-semibold break-all">{file ? file.name : "Choose a screenshot"}</span>
-            <span className="text-caption text-ink-2">JPG, PNG or HEIC, up to 10 MB</span>
-            <input ref={input} type="file" name="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" className="sr-only" onChange={(ev) => setFile(ev.target.files?.[0] ?? null)} />
-          </label>
-          {e.file ? <p className="text-caption text-error-ink">{e.file}</p> : null}
-        </div>
+        <FilePicker label="Choose a screenshot" inputRef={file} error={e.file} />
       )}
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label="Distance in km" name="distance" inputMode="decimal" placeholder="10.2" defaultValue={v.distance} error={e.distance} />

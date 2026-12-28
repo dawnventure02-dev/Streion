@@ -19,8 +19,6 @@
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
-    "@fontsource/dm-sans": "^6.0.1",
-    "@fontsource/noto-sans-devanagari": "^6.0.0",
     "@react-pdf/renderer": "^4.9.2",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.1",

@@ -22,7 +22,8 @@ export function ProofDecision({ proofId, distance }: { proofId: string; distance
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement;
-      if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return;
+      // A held key repeats, and would decide the next proof before anyone has seen it.
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return;
       const status = { a: "approved", c: "needs_clearer_photo", r: "rejected" }[e.key.toLowerCase()];
       if (status) decide(status);
     };

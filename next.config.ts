@@ -4,7 +4,9 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   // PGlite (the local in-memory database) loads a WebAssembly Postgres; keep it out of the bundle.
-  serverExternalPackages: ["@electric-sql/pglite", "heic-convert"],
+  serverExternalPackages: ["@electric-sql/pglite", "heic-convert", "@react-pdf/renderer"],
+  // Fonts and medal art read from disk by the PDF route: tell the deploy to ship them with it.
+  outputFileTracingIncludes: { "/api/documents/[kind]/[id]": ["./lib/pdf/fonts/*.ttf", "./public/medals/medal-*-front.svg"] },
   turbopack: {
     rules: {
       "*.css": {

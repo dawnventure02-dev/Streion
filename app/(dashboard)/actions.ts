@@ -10,7 +10,9 @@ import { normalizeEmail, normalizeIndianMobile } from "@/lib/auth-rules";
 import { parseAddress, type FieldErrors } from "@/lib/checkout-rules";
 import { eventStatus } from "@/lib/event-status";
 import { saveDefaultAddress } from "@/lib/orders/orders";
+import { reportDamage } from "@/lib/damage";
 import { removeFiles } from "@/lib/storage";
+import { acceptUpload, ImageError } from "@/lib/storage/images";
 
 /** Dashboard actions. Each one checks who is asking, and touches only that runner's rows. */
 
@@ -84,4 +86,24 @@ export async function deleteAccount(_prev: SaveState, fd: FormData): Promise<Sav
   updateTag("gallery");
   updateTag("reviews");
   redirect("/account-deleted");
+}
+
+export async function sendDamageReport(shipmentId: string, uploadedPath: string, note: string): Promise<SaveState> {
+  const user = await requireUser("/dashboard/shipments");
+  const text = String(note).trim().slice(0, 300);
+  if (text.length < 5) return { ok: false, errors: { note: "Tell us briefly what’s wrong." }, values: { note: text } };
+  let photo: string;
+  try {
+    photo = await acceptUpload(user.id, String(uploadedPath), "proofs");
+  } catch (e) {
+    if (e instanceof ImageError) return { ok: false, errors: { file: e.message }, values: { note: text } };
+    throw e;
+  }
+  const saved = /^[0-9a-f-]{36}$/i.test(String(shipmentId)) && (await reportDamage(await getDb(), user.id, shipmentId, text, photo, new Date()));
+  if (!saved) {
+    await removeFiles("proofs", [photo]);
+    return { ok: false, message: "This parcel can’t be reported any more. Please contact us.", values: { note: text } };
+  }
+  refresh();
+  return { ok: true };
 }

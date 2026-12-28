@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { MedalTile } from "@/components/dashboard/RunParts";
+import { DamageForm } from "@/components/dashboard/DamageForm";
 import { Empty, PageLoading, PageTitle, Panel } from "@/components/dashboard/Shell";
 import { ShipmentSteps, shipmentName } from "@/components/dashboard/ShipmentSteps";
 import { buttonClasses } from "@/components/ui/Button";
 import { getDb } from "@/db";
 import { requireUser } from "@/lib/auth";
+import { canReportDamage } from "@/lib/damage";
 import { loadShipments } from "@/lib/dashboard/data";
+import { formatDay } from "@/lib/format";
+import { uploadsEnabled } from "@/lib/storage";
 
 export const metadata: Metadata = { title: "Medal shipments", robots: { index: false } };
 
@@ -24,6 +28,7 @@ export default function ShipmentsPage() {
 async function Shipments() {
   const user = await requireUser("/dashboard/shipments");
   const rows = await loadShipments(await getDb(), user.id);
+  const now = new Date();
   if (rows.length === 0) return <Empty title="Nothing on its way yet">Finish a run and send your proof. Once we approve it, you can follow your medal here.</Empty>;
   return (
     <div className="grid gap-6 md:grid-cols-2">
@@ -41,6 +46,13 @@ async function Shipments() {
             <a href={row.shipment.trackingUrl} target="_blank" rel="noopener noreferrer" className={buttonClasses("outline", "sm", "mt-6")}>
               Track on courier site
             </a>
+          ) : null}
+          {row.shipment.damageReportedAt ? (
+            <p className="mt-6 rounded-input bg-peach-light px-4 py-3 text-[14px] leading-5 text-rust">
+              You reported damage on {formatDay(row.shipment.damageReportedAt)}. {row.shipment.status === "damaged" ? "We’re sending a replacement." : "We’re looking at your photo."}
+            </p>
+          ) : canReportDamage(row.shipment, now) && uploadsEnabled() ? (
+            <DamageForm shipmentId={row.shipment.id} />
           ) : null}
         </Panel>
       ))}

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import sharp from "sharp";
 import { buyRun, expectNoSidewaysScroll, field, istToday, latestMail, open, signedInRunner } from "./helpers";
 
 /** Step 9: the admin panel. Locally, admin...@streion.test and reviewer...@streion.test have those roles. */
@@ -55,6 +56,9 @@ test("from proof to delivery: reject, approve, pack, ship, deliver", async ({ pa
 
   await sendProof(page, link); // a rejected link can be sent again
   await open(admin, queue);
+  // The form streams in after the page: a key pressed before it hydrates is lost.
+  await admin.waitForFunction(() => [...document.querySelectorAll("main form")].some((f) => f.textContent?.includes("Approve (A)") && Object.keys(f).some((k) => k.startsWith("__reactFiber"))));
+  await admin.waitForTimeout(100); // effects run just after hydration
   await admin.keyboard.press("a");
   await expect(admin.getByText(link)).toHaveCount(0);
   expect(await latestMail(page, runner.email)).toContain("is approved. Well run.");
@@ -77,6 +81,31 @@ test("from proof to delivery: reject, approve, pack, ship, deliver", async ({ pa
   await expect(parcel()).toHaveCount(0);
   await open(page, "/dashboard/runs");
   await expect(page.getByText("Delivered", { exact: true })).toBeVisible();
+
+  // Step 10: documents belong to their runner, and a damaged medal gets a replacement.
+  await open(page, "/dashboard/certificates");
+  const documents = await Promise.all(["Certificate", "E-bib"].map((name) => page.getByRole("link", { name, exact: true }).filter({ visible: true }).getAttribute("href")));
+  await open(page, "/dashboard/history");
+  documents.push(await page.getByRole("link", { name: /^Receipt STR/ }).getAttribute("href"));
+  const stranger = await (await browser.newContext()).newPage();
+  await signedInRunner(stranger);
+  for (const href of documents) {
+    const pdf = await page.request.get(href!);
+    expect((await pdf.body()).subarray(0, 5).toString(), href!).toBe("%PDF-");
+    expect((await stranger.request.get(href!)).status(), href!).toBe(404);
+  }
+  await open(page, "/dashboard/shipments");
+  await page.getByText("It arrived damaged").click();
+  await field(page, "What’s wrong?").fill("The ribbon clip is broken.");
+  const photo = await sharp({ create: { width: 80, height: 80, channels: 3, background: "#c8443b" } }).jpeg().toBuffer();
+  await page.locator('input[type="file"]').setInputFiles({ name: "broken.jpg", mimeType: "image/jpeg", buffer: photo });
+  await page.getByRole("button", { name: "Report the damage" }).click();
+  await expect(page.getByText("We’re looking at your photo.", { exact: false })).toBeVisible();
+  await open(admin, "/admin/shipments?tab=delivered");
+  await expect(parcel().getByText("The ribbon clip is broken.")).toBeVisible();
+  admin.on("dialog", (dialog) => void dialog.accept());
+  await parcel().getByRole("button", { name: "Send a replacement" }).click();
+  await expect(parcel().getByText("Replaced", { exact: true })).toBeVisible();
 });
 
 test("an admin creates an event with a price, and sees it in the log", async ({ page }) => {
