@@ -75,10 +75,15 @@ export const messages = {
     lines: [`We’ve handed it to ${courier}. The tracking number is ${awb}.`],
     action: { label: "Track my parcel", url: `${origin}/dashboard/shipments` },
   }),
+  enquiry: (origin: string, from: string): Message => ({
+    subject: "A new message on Streion",
+    lines: [`Someone wrote to us from ${from}. Read it in the admin panel.`],
+    action: { label: "Open messages", url: `${origin}/admin/messages` },
+  }),
   delivered: (origin: string, what: string): Message => ({
     subject: `Delivered: ${what}`,
     lines: ["Your medal should be with you. If it arrived damaged, report it from your dashboard within 48 hours, with a photo.", "How was your run? A short review helps other runners choose, and we’d love a photo for the gallery."],
-    action: { label: "Write a review", url: `${origin}/dashboard/runs` },
+    action: { label: "Write a review", url: `${origin}/dashboard/share` },
   }),
   expired: (origin: string, title: string): Message => ({
     subject: `Your run has closed: ${title}`,

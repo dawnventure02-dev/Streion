@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { FilePicker, uploadImage } from "@/components/ui/FilePicker";
 import { FilterChips } from "@/components/ui/FilterChips";
+import { keepFields } from "@/lib/keep-fields";
 
 /** One activity at a time: a link, or a screenshot that goes straight to private storage. */
 export function ProofForm({ registrationId, minDate, maxDate, uploads }: { registrationId: string; minDate: string; maxDate: string; uploads: boolean }) {
@@ -28,7 +29,7 @@ export function ProofForm({ registrationId, minDate, maxDate, uploads }: { regis
 
   return (
     // A new key empties the fields after each activity that is sent.
-    <form key={state?.ok ? state.sentAt : "form"} action={action} noValidate className="flex flex-col gap-5">
+    <form key={state?.ok ? state.sentAt : "form"} onSubmit={keepFields(action)} noValidate className="flex flex-col gap-5">
       {uploads ? (
         <FilterChips
           label="Kind of proof"

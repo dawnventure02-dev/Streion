@@ -453,3 +453,95 @@ export const ANNOUNCEMENT = {
   startsAt: ist("2026-12-01"),
   endsAt: ist("2027-01-31", "23:59:59"),
 };
+
+/** One story per region (/stories). Drafts: check every fact before launch. Blank lines separate paragraphs. */
+export const STORIES: { regionSlug: string; slug: string; title: string; summary: string; body: string }[] = [
+  {
+    regionSlug: "himalayas",
+    slug: "kahwa-in-kashmir",
+    title: "Kahwa, the tea that starts a Kashmiri morning",
+    summary: "Green tea, saffron and almonds, poured from a copper samovar.",
+    body: `On a cold morning in Srinagar, tea often means kahwa: green tea simmered with saffron, cardamom and cinnamon, then poured over slivers of almond.
+
+It is traditionally kept hot in a samovar, a metal urn with a chamber for glowing charcoal in the middle. The tea stays warm around it while guests come and go.
+
+You will find a cup of kahwa in the enamel roundel on the back of the Himalayas medal, next to the region’s other favourite, the apple.`,
+  },
+  {
+    regionSlug: "northwest",
+    slug: "mirror-work-of-kutch",
+    title: "The mirrors of Kutch",
+    summary: "How small pieces of glass turned desert embroidery into light.",
+    body: `In Kutch, embroiderers stitch small mirrors into cloth. Each one is held by a ring of tight stitches, so no glue and no hole is needed.
+
+Different communities have their own stitches, colours and patterns, and many learn them at home from their mothers and grandmothers. Look closely and a skirt or a wall hanging can tell you who made it.
+
+The same villages are known for ajrakh, a block-printed cloth in deep blue and red that goes through many rounds of washing, printing and dyeing.`,
+  },
+  {
+    regionSlug: "gangetic-plains",
+    slug: "dev-deepawali-in-varanasi",
+    title: "The night Varanasi lights its ghats",
+    summary: "Fifteen days after Diwali, lamps line the steps of the Ganga.",
+    body: `Diwali ends, and Varanasi is not finished. On the full moon of Kartik, about fifteen days later, the city celebrates Dev Deepawali.
+
+At dusk, clay lamps are set out along the ghats, the long flights of steps that lead down to the Ganga. From a boat on the river the whole bank seems to glow.
+
+The diya on the Northern Plains medal is a nod to that evening.`,
+  },
+  {
+    regionSlug: "west",
+    slug: "the-mumbai-local",
+    title: "The train that slides on your medal",
+    summary: "From India’s first passenger train to the Mumbai local.",
+    body: `On 16 April 1853, India’s first passenger train ran from Bori Bunder in Bombay to Thane, a trip of about 34 kilometres.
+
+The line grew into the Mumbai local, the suburban railway that carries millions of people every working day. Regulars have their own coach, their own corner and their own friends for the ride.
+
+That is why the Konkan and Sahyadri medal has a small train that slides along its own track.`,
+  },
+  {
+    regionSlug: "central",
+    slug: "poha-jalebi-in-indore",
+    title: "Poha, jalebi and a market that changes shifts",
+    summary: "Breakfast in Indore, and a jewellery street that becomes a kitchen at night.",
+    body: `In Indore, breakfast is poha: flattened rice, lightly spiced, topped with sev, onion and a squeeze of lemon. A hot jalebi on the side is not dessert. It is part of the plate.
+
+The city eats late, too. Sarafa Bazaar is a jewellery market by day. When the shops close, food stalls take over the same street and stay busy past midnight.
+
+Both dishes are on the back of the Central Heartland medal.`,
+  },
+  {
+    regionSlug: "east",
+    slug: "the-wheels-of-konark",
+    title: "The wheels of Konark",
+    summary: "A temple built as a chariot for the sun.",
+    body: `The Sun Temple at Konark, on the coast of Odisha, was built in the 13th century in the shape of a giant chariot for Surya, the sun god.
+
+Twenty-four carved stone wheels line its base, and seven stone horses pull it towards the sea. Each wheel is taller than a person and covered in fine carving.
+
+UNESCO listed the temple as a World Heritage Site in 1984. Its wheel is the emblem of the Eastern Shores.`,
+  },
+  {
+    regionSlug: "northeast",
+    slug: "living-root-bridges",
+    title: "Bridges that grow",
+    summary: "In Meghalaya, people guide tree roots across rivers, and wait.",
+    body: `In the hills of Meghalaya, some bridges are not built. They are grown.
+
+Khasi and Jaintia villagers guide the roots of rubber fig trees across a stream, often along a frame of bamboo or a hollowed trunk. Over years the roots reach the far bank, take hold and thicken.
+
+Because the bridge is alive, it gets stronger with age, which is useful in one of the wettest places on Earth.`,
+  },
+  {
+    regionSlug: "south",
+    slug: "snake-boats-of-kerala",
+    title: "A hundred oars, one song",
+    summary: "The snake boats that race on Kerala’s backwaters.",
+    body: `Kerala’s chundan vallam, or snake boat, is long, low and narrow, with a stern that rises high out of the water like a raised hood.
+
+Around a hundred people can row one boat. They keep time by singing vanchipattu, the boat songs, so that every oar enters the water together.
+
+The best-known race is the Nehru Trophy, held on Punnamada Lake in Alappuzha. The boat on the South and Islands medal is ready for it.`,
+  },
+];

@@ -12,6 +12,7 @@ import * as admin from "@/lib/admin/service";
 import { requireRole, siteOrigin, type CurrentUser } from "@/lib/auth";
 import { sendEmail } from "@/lib/email";
 import { messages } from "@/lib/email/messages";
+import { moveFile } from "@/lib/storage";
 import { parseDistance } from "@/lib/proofs/rules";
 import { ProofError, reviewProof, type Decision } from "@/lib/proofs/service";
 
@@ -194,7 +195,7 @@ export async function moderate(kind: "review" | "photo", id: string, status: "ap
     ["admin", "reviewer"],
     async (db, user) => {
       if (status !== "approved" && status !== "hidden") return { error: "Choose approve or hide." };
-      await admin.moderate(db, user.id, kind === "review" ? "review" : "photo", id, status);
+      await admin.moderate(db, user.id, kind === "review" ? "review" : "photo", id, status, (path) => moveFile(path, status === "approved" ? "gallery" : "proofs"));
       return status === "approved" ? "Approved." : "Hidden.";
     },
     ["reviews", "gallery"],

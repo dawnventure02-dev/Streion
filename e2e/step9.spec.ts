@@ -23,7 +23,7 @@ test("runners get “not found”, and reviewers only see their two pages", asyn
   await signedInRunner(page);
   for (const path of ["/admin", "/admin/products"]) {
     await page.goto(path);
-    await expect(page.getByText("This page could not be found.")).toBeVisible();
+    await expect(page.getByText("This page is off the map")).toBeVisible();
   }
   expect((await page.request.get("/api/admin/notify")).status()).toBe(404);
 
@@ -33,7 +33,7 @@ test("runners get “not found”, and reviewers only see their two pages", asyn
   await reviewer.waitForURL("**/admin/proofs");
   await expect(reviewer.getByText("Accepted apps")).toHaveCount(0);
   await reviewer.goto("/admin/users");
-  await expect(reviewer.getByText("This page could not be found.")).toBeVisible();
+  await expect(reviewer.getByText("This page is off the map")).toBeVisible();
 });
 
 test("from proof to delivery: reject, approve, pack, ship, deliver", async ({ page, browser, isMobile }) => {
@@ -131,7 +131,7 @@ test("an admin creates an event with a price, and sees it in the log", async ({ 
 
   // Not published: the public can't see it.
   await page.goto(`/events/${slug}`);
-  await expect(page.getByText("This page could not be found.").or(page.getByRole("heading", { name: /find/i })).first()).toBeVisible();
+  await expect(page.getByText("This page is off the map")).toBeVisible();
   await open(page, "/admin/audit");
   await expect(page.getByText("event created").first()).toBeVisible();
 });

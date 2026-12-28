@@ -43,7 +43,7 @@ async function Prices() {
         </div>
       </Panel>
       {events.map((e) => (
-        <Panel key={e.id} title={`${e.title}${e.isCatchUp ? " (catch-up)" : ""}`}>
+        <Panel key={e.id} title={e.title}>
           <div className="grid gap-8 md:grid-cols-2">
             <PriceForm label="Entry" eventId={e.id} kind="entry" product={products.find((p) => p.eventId === e.id && p.kind === "entry")} />
             <PriceForm label="T-shirt" eventId={e.id} kind="addon_tshirt" product={products.find((p) => p.eventId === e.id && p.kind === "addon_tshirt")} />

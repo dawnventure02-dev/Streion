@@ -3,7 +3,7 @@ import { asc, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { deleteExtra, saveExtra } from "@/app/(admin)/actions";
-import { AdminForm, TextArea } from "@/components/admin/AdminForm";
+import { AdminForm } from "@/components/admin/AdminForm";
 import { EventForm } from "@/components/admin/EventForm";
 import { PageLoading, PageTitle, Panel } from "@/components/dashboard/Shell";
 import { EventCard } from "@/components/events/EventCard";
@@ -12,6 +12,7 @@ import { Field } from "@/components/ui/Field";
 import { getDb, schema } from "@/db";
 import { requireRole } from "@/lib/auth";
 import { toPublicEvent } from "@/lib/events";
+import { TextArea } from "@/components/ui/TextArea";
 
 export const metadata: Metadata = { title: "Edit event" };
 type Props = PageProps<"/admin/events/[id]">;

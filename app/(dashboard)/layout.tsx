@@ -13,6 +13,7 @@ const ITEMS: SideNavItem[] = [
   { label: "Postcards", href: "/dashboard/postcards", icon: "postcard" },
   { label: "Medal shipments", href: "/dashboard/shipments", icon: "truck" },
   { label: "Certificates", href: "/dashboard/certificates", icon: "certificate" },
+  { label: "Reviews and photos", href: "/dashboard/share", icon: "star" },
   { label: "History", href: "/dashboard/history", icon: "clock" },
   { label: "Profile and data", href: "/dashboard/profile", icon: "lock" },
   { label: "Help", href: "/faq", icon: "help" },

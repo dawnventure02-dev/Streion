@@ -47,6 +47,8 @@ export async function saveDetails(_prev: SaveState, fd: FormData): Promise<SaveS
   const [taken] = await db.select({ userId: schema.profiles.userId }).from(schema.profiles).where(eq(schema.profiles.phone, phone!));
   if (taken && taken.userId !== user.id) return { ok: false, errors: { phone: "This number is already on another account." }, values };
   await db.update(schema.profiles).set({ fullName, bibName: bibName || null, phone }).where(eq(schema.profiles.userId, user.id));
+  updateTag("reviews"); // reviews and photos show the first name
+  updateTag("gallery");
   refresh();
   return { ok: true, message: "Saved.", values };
 }
@@ -78,8 +80,9 @@ export async function deleteAccount(_prev: SaveState, fd: FormData): Promise<Sav
   const user = await requireUser("/dashboard/profile");
   if (normalizeEmail(fd.get("email")) !== user.email) return { ok: false, errors: { email: "This doesn’t match your account’s email." } };
   const files = await erasePersonalData(await getDb(), user.id, user.email);
-  await removeFiles("proofs", files.proofs);
-  await removeFiles("gallery", files.gallery);
+  // Photos move between the two stores when they are approved or hidden: clear both.
+  await removeFiles("proofs", [...files.proofs, ...files.gallery]);
+  await removeFiles("gallery", [...files.proofs, ...files.gallery]);
   const auth = await getAuth();
   await auth.deleteAccount(user.id, user.email);
   await auth.signOut();

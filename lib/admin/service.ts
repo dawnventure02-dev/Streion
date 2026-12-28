@@ -190,10 +190,16 @@ export async function setFeatured(db: Db, actorId: string, eventId: string | nul
 
 /* ---------------------------------------------------------------- moderation, users, settings */
 
-export async function moderate(db: Db, actorId: string, kind: "review" | "photo", id: string, status: "approved" | "hidden") {
+/** `moveFile` puts the picture in public or private storage. If it fails, the decision is undone. */
+export async function moderate(db: Db, actorId: string, kind: "review" | "photo", id: string, status: "approved" | "hidden", moveFile?: (path: string) => Promise<void>) {
   await db.transaction(async (tx) => {
-    const table = kind === "review" ? schema.reviews : schema.galleryPhotos;
-    one(await tx.update(table).set({ status }).where(eq(table.id, id)).returning({ id: table.id }), "This was deleted by its author.");
+    const { reviews, galleryPhotos } = schema;
+    const rows =
+      kind === "review"
+        ? await tx.update(reviews).set({ status }).where(eq(reviews.id, id)).returning({ path: reviews.photoUrl })
+        : await tx.update(galleryPhotos).set({ status }).where(eq(galleryPhotos.id, id)).returning({ path: galleryPhotos.filePath });
+    const { path } = one(rows, "This was deleted by its author.");
+    if (path && moveFile) await moveFile(path);
     await audit(tx, actorId, `${kind}_${status}`, kind, id);
   });
 }

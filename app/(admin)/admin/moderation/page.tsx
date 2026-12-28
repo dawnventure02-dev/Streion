@@ -8,7 +8,7 @@ import { PageLoading, PageTitle, Panel } from "@/components/dashboard/Shell";
 import { getDb, schema } from "@/db";
 import { requireRole } from "@/lib/auth";
 import { cn } from "@/lib/cn";
-import { galleryUrl } from "@/lib/storage";
+import { galleryUrl, privateLink } from "@/lib/storage";
 
 export const metadata: Metadata = { title: "Reviews and gallery" };
 
@@ -48,6 +48,14 @@ async function Queue({ searchParams }: Pick<PageProps<"/admin/moderation">, "sea
       .orderBy(desc(schema.galleryPhotos.createdAt))
       .limit(60),
   ]);
+  // Until they are approved, files sit in private storage.
+  const paths = [...photos.map((p) => p.photo.filePath), ...reviews.map((r) => r.review.photoUrl)].filter((p): p is string => Boolean(p));
+  const links = new Map(await Promise.all(paths.map(async (p) => [p, status === "approved" ? galleryUrl(p) : await privateLink(p)] as const)));
+  const picture = (path: string, alt: string) => {
+    const src = links.get(path);
+    // eslint-disable-next-line @next/next/no-img-element -- moderation needs the real file, and private links can't be cached
+    return src ? <img src={src} alt={alt} className="aspect-square w-full max-w-[320px] rounded-input object-cover" /> : <p className="text-error-ink">The file is missing.</p>;
+  };
   const buttons = (kind: "review" | "photo", id: string) => (
     <div className="mt-4 flex flex-wrap gap-3">
       {status !== "approved" ? <AdminForm action={moderate.bind(null, kind, id, "approved")} submit="Approve" /> : null}
@@ -73,6 +81,7 @@ async function Queue({ searchParams }: Pick<PageProps<"/admin/moderation">, "sea
               </p>
               <p className="text-[14px] text-ink-2">{title}</p>
               <p className="mt-2 whitespace-pre-line">{review.text}</p>
+              {review.photoUrl ? <div className="mt-3">{picture(review.photoUrl, "Photo sent with the review")}</div> : null}
               {buttons("review", review.id)}
             </li>
           ))}
@@ -83,8 +92,7 @@ async function Queue({ searchParams }: Pick<PageProps<"/admin/moderation">, "sea
         <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
           {photos.map(({ photo, name }) => (
             <li key={photo.id}>
-              {/* eslint-disable-next-line @next/next/no-img-element -- moderation needs the real file, not a resized copy */}
-              <img src={galleryUrl(photo.filePath)} alt={photo.caption ?? "Photo waiting for approval"} className="aspect-square w-full rounded-input object-cover" />
+              {picture(photo.filePath, photo.caption ?? "Photo")}
               <p className="mt-2 text-[14px] font-semibold">{name}</p>
               <p className="text-[14px] text-ink-2">{photo.caption}</p>
               {buttons("photo", photo.id)}

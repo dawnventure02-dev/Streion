@@ -6,7 +6,8 @@ import { authMode, supabaseConfig } from "@/lib/auth/config";
 /**
  * Files. Two buckets:
  * - "proofs" (private): screenshots and damage photos, shown through links that last a few minutes.
- * - "gallery" (public): approved photos, stripped of location data before they are stored.
+ *   Gallery and review photos wait here too, until they are approved.
+ * - "gallery" (public): approved photos only. Location data is stripped before any image is stored.
  *
  * The browser uploads straight to storage with a one-time link, because Vercel caps request bodies at
  * 4.5 MB. Supabase needs SUPABASE_SECRET_KEY; without it (and outside local mode) uploads are off.
@@ -80,6 +81,15 @@ export async function removeFiles(bucket: Bucket, paths: string[]): Promise<void
   }
   const { error } = await supabase().from(bucket).remove(paths);
   if (error) throw error;
+}
+
+/** Move an image between private and public storage. Does nothing if it has already moved. */
+export async function moveFile(path: string, to: Bucket): Promise<void> {
+  const from: Bucket = to === "gallery" ? "proofs" : "gallery";
+  const data = await readFile(from, path);
+  if (!data) return;
+  await saveFile(to, path, data, "image/jpeg");
+  await removeFiles(from, [path]);
 }
 
 /** A link to a private file that stops working after five minutes. */

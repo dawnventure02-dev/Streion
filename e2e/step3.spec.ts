@@ -14,7 +14,17 @@ const PUBLIC_PAGES: [string, string][] = [
   ["/events", "Pick a region. Run it anywhere."],
   ["/collection", "Eight pieces. One board. All of India."],
   ["/faq", "Questions, answered"],
-  ["/terms", "Terms of use"],
+  ["/terms", "Terms and conditions"],
+  ["/privacy", "Privacy policy"],
+  ["/shipping-policy", "Shipping policy"],
+  ["/how-it-works", "From your front door to a medal"],
+  ["/stories", "What the medals are about"],
+  ["/stories/the-mumbai-local", "The train that slides on your medal"],
+  ["/teams", "Run it together"],
+  ["/about", "A run is a good way to meet a place"],
+  ["/contact", "Contact us"],
+  ["/gallery", "Medals, finish lines and mornings"],
+  ["/reviews", "What finishers say"],
 ];
 
 for (const [path, heading] of PUBLIC_PAGES) {

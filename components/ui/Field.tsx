@@ -117,6 +117,8 @@ export function SelectField({ label, options, error, hint, className, id, ...sel
       trailing={<Icon name="chev-down" size={20} strokeWidth={1.8} className="pointer-events-none text-ink-2" />}
     >
       <select
+        // After a form reset, browsers go back to the option that was first rendered. A new key makes the new default count.
+        key={String(selectProps.defaultValue)}
         id={fieldId}
         aria-invalid={error ? true : undefined}
         aria-describedby={error || hint ? `${fieldId}-message` : undefined}

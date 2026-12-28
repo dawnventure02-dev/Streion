@@ -6,6 +6,7 @@ import { startUpload } from "@/app/(dashboard)/proof-actions";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { FilePicker, uploadImage } from "@/components/ui/FilePicker";
+import { keepFields } from "@/lib/keep-fields";
 
 export function DamageForm({ shipmentId }: { shipmentId: string }) {
   const file = useRef<HTMLInputElement>(null);
@@ -18,7 +19,7 @@ export function DamageForm({ shipmentId }: { shipmentId: string }) {
   return (
     <details className="mt-6 border-t border-line pt-4">
       <summary className="cursor-pointer text-[14px] font-semibold">It arrived damaged</summary>
-      <form action={action} noValidate className="mt-4 flex flex-col gap-4">
+      <form onSubmit={keepFields(action)} noValidate className="mt-4 flex flex-col gap-4">
         <p className="text-[14px] text-ink-2">Report it within 48 hours of delivery and we’ll send a replacement.</p>
         <Field label="What’s wrong?" name="note" maxLength={300} defaultValue={state?.values?.note} error={state?.errors?.note} />
         <FilePicker label="Choose a photo of the damage" inputRef={file} error={state?.errors?.file} />

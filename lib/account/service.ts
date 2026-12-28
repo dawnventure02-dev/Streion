@@ -27,11 +27,13 @@ export async function collectAccountData(db: Db, userId: string, email: string) 
           .from(schema.shipments)
           .where(or(registrationIds.length ? inArray(schema.shipments.registrationId, registrationIds) : undefined, orderIds.length ? inArray(schema.shipments.orderId, orderIds) : undefined))
       : [];
+  // Photos are in public storage only while they are approved (lib/storage).
+  const shared = [...photos.map((p) => ({ path: p.filePath, isPublic: p.status === "approved" })), ...reviews.map((r) => ({ path: r.photoUrl, isPublic: r.status === "approved" }))];
   return {
     data: { email, profile, addresses, registrations, proofs, medals, shipments, passes, orders, items, payments, invoices, reviews, photos, reminders },
     files: {
-      proofs: [...proofs.map((p) => p.filePath), ...shipments.map((s) => s.damagePhotoPath)].filter((p): p is string => Boolean(p) && p !== "deleted"),
-      gallery: [...photos.map((p) => p.filePath), ...reviews.map((r) => r.photoUrl)].filter((p): p is string => Boolean(p)),
+      proofs: [...proofs.map((p) => p.filePath), ...shipments.map((s) => s.damagePhotoPath), ...shared.filter((s) => !s.isPublic).map((s) => s.path)].filter((p): p is string => Boolean(p) && p !== "deleted"),
+      gallery: shared.filter((s) => s.isPublic).map((s) => s.path).filter((p): p is string => Boolean(p)),
     },
   };
 }

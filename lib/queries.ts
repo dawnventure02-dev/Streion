@@ -2,7 +2,9 @@ import "server-only";
 import { and, asc, count, eq, gt, lte } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { getDb, schema } from "@/db";
+import { approvedPhotos, approvedReviews } from "./community/service";
 import { istDate, lastProofDeadline } from "./event-status";
+import { galleryUrl } from "./storage";
 import { secondsUntilNextChange, toPublicEvent, type PublicEvent } from "./events";
 
 /*
@@ -116,6 +118,42 @@ export async function getEventDetail(slug: string): Promise<EventDetail | null> 
     stops,
     faq,
   };
+}
+
+export type PublicReview = Omit<Awaited<ReturnType<typeof approvedReviews>>[number], "photoPath"> & { photo: string | null };
+
+/** Approved reviews, newest first. Pages show them once there are REVIEWS_NEEDED. */
+export async function getReviews(): Promise<PublicReview[]> {
+  "use cache";
+  cacheTag("reviews");
+  cacheLife("days");
+  const rows = await approvedReviews(await getDb());
+  return rows.map(({ photoPath, ...r }) => ({ ...r, photo: photoPath && galleryUrl(photoPath) }));
+}
+
+export type PublicPhoto = Omit<Awaited<ReturnType<typeof approvedPhotos>>[number], "filePath"> & { src: string };
+
+export async function getPhotos(): Promise<PublicPhoto[]> {
+  "use cache";
+  cacheTag("gallery");
+  cacheLife("days");
+  const rows = await approvedPhotos(await getDb());
+  return rows.map(({ filePath, ...p }) => ({ ...p, src: galleryUrl(filePath) }));
+}
+
+/** Published region stories, in board order. */
+export async function getStories() {
+  "use cache";
+  cacheTag("stories");
+  cacheLife("days");
+  const db = await getDb();
+  const { stories, regions } = schema;
+  return db
+    .select({ slug: stories.slug, title: stories.title, summary: stories.summary, body: stories.body, region: { number: regions.number, slug: regions.slug, name: regions.name, tint: regions.tint, medalFrontUrl: regions.medalFrontUrl } })
+    .from(stories)
+    .innerJoin(regions, eq(regions.id, stories.regionId))
+    .where(eq(stories.isPublished, true))
+    .orderBy(asc(regions.number));
 }
 
 export type FaqEntry = { topic: string; question: string; answer: string; isFeatured: boolean };

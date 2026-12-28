@@ -4,7 +4,7 @@ import { authUsers } from "drizzle-orm/supabase";
 import Link from "next/link";
 import { Suspense } from "react";
 import { saveDomains } from "@/app/(admin)/actions";
-import { AdminForm, TextArea } from "@/components/admin/AdminForm";
+import { AdminForm } from "@/components/admin/AdminForm";
 import { ProofDecision } from "@/components/admin/ProofDecision";
 import { ACTIVITY_WORD, ProofBadge } from "@/components/dashboard/RunParts";
 import { Empty, PageLoading, PageTitle, Panel } from "@/components/dashboard/Shell";
@@ -13,6 +13,7 @@ import { getDb, schema } from "@/db";
 import { requireRole } from "@/lib/auth";
 import { formatDateOnly, formatDateRange, formatDay, plural } from "@/lib/format";
 import { privateLink } from "@/lib/storage";
+import { TextArea } from "@/components/ui/TextArea";
 
 export const metadata: Metadata = { title: "Proof queue" };
 

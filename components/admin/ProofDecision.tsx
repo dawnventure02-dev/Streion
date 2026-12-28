@@ -5,7 +5,7 @@ import { decideProof } from "@/app/(admin)/actions";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import type { AdminState } from "./AdminForm";
-import { TextArea } from "./AdminForm";
+import { TextArea } from "@/components/ui/TextArea";
 
 /** Approve (A), ask for a clearer photo (C) or reject (R). The last two need a reason, which the runner gets by email. */
 export function ProofDecision({ proofId, distance }: { proofId: string; distance: number }) {

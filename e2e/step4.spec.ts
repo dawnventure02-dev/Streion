@@ -80,6 +80,6 @@ test("an exclusive run that ended will not return, and an unknown event is not f
   await open(page, "/events/freedom-run-2026");
   await expect(page.getByRole("heading", { level: 2, name: "Will not return" })).toBeVisible();
   await open(page, "/events/no-such-run");
-  await expect(page.getByText("This page could not be found.")).toBeVisible();
+  await expect(page.getByText("This page is off the map")).toBeVisible();
   await expect(page.locator('meta[name="robots"][content*="noindex"]').first()).toBeAttached();
 });

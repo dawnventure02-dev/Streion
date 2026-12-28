@@ -11,6 +11,7 @@ import {
   PASS_PRICES,
   PAST_EVENT_SLUGS,
   REGION_ROWS,
+  STORIES,
   WEST_EVENT_FAQ,
   WEST_POSTCARDS,
 } from "./seed-data";
@@ -95,6 +96,11 @@ export async function seed(db: Db) {
       )
       .onConflictDoUpdate({ target: schema.faq.question, set: overwriteAll(schema.faq) });
 
+    await tx
+      .insert(schema.stories)
+      .values(STORIES.map(({ regionSlug, ...s }) => ({ ...s, regionId: regionId.get(regionSlug), isPublished: true, publishedAt: new Date() })))
+      .onConflictDoUpdate({ target: schema.stories.slug, set: overwriteAll(schema.stories) });
+
     const productRows = EVENT_ROWS.flatMap((e) => {
       const id = eventId.get(e.slug);
       const isActive = !PAST_EVENT_SLUGS.has(e.slug);
@@ -135,6 +141,7 @@ export async function countRows(db: Db) {
     postcards: schema.postcards,
     event_faq: schema.eventFaq,
     faq: schema.faq,
+    stories: schema.stories,
     products: schema.products,
     allowed_proof_domains: schema.allowedProofDomains,
     announcements: schema.announcements,

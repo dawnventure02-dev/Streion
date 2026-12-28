@@ -3,7 +3,8 @@ import { Checkbox } from "@/components/ui/Checkbox";
 import { Field, SelectField } from "@/components/ui/Field";
 import type { schema } from "@/db";
 import { istDate } from "@/lib/event-status";
-import { AdminForm, TextArea } from "./AdminForm";
+import { AdminForm } from "./AdminForm";
+import { TextArea } from "@/components/ui/TextArea";
 
 type Event = typeof schema.events.$inferSelect;
 type Region = Pick<typeof schema.regions.$inferSelect, "id" | "name">;

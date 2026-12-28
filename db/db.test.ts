@@ -77,6 +77,7 @@ describe("seed", () => {
       products: 40, // 21 entries + 16 region t-shirts + the board + 2 passes
       allowed_proof_domains: 4,
       announcements: 1,
+      stories: 8,
     });
   });
 

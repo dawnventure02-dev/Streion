@@ -1,14 +1,14 @@
 "use client";
 
-import { startTransition, useActionState, type ReactNode } from "react";
+import { useActionState, type ReactNode } from "react";
 import { Button, type ButtonVariant } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
+import { keepFields } from "@/lib/keep-fields";
 
 export type AdminState = { ok: boolean; message: string } | null;
 
 /**
- * Wraps any fields with a submit button and the action's answer. It submits by hand rather than through
- * `action=`, because React would empty the form after a failed save.
+ * Wraps any fields with a submit button and the action's answer. A failed save keeps what was typed.
  */
 export function AdminForm({
   action,
@@ -31,12 +31,9 @@ export function AdminForm({
     <form
       noValidate
       className={cn("flex flex-col gap-4", className)}
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (confirm && !window.confirm(confirm)) return;
-        const fd = new FormData(e.currentTarget);
-        startTransition(() => run(fd));
-      }}
+      onSubmit={keepFields((fd) => {
+        if (!confirm || window.confirm(confirm)) run(fd);
+      })}
     >
       {children}
       <div className="flex flex-wrap items-center gap-3">
@@ -50,19 +47,5 @@ export function AdminForm({
         ) : null}
       </div>
     </form>
-  );
-}
-
-export function TextArea({ label, name, defaultValue, rows = 4 }: { label: string; name: string; defaultValue?: string; rows?: number }) {
-  return (
-    <label className="flex flex-col gap-2 text-[14px] leading-5 font-semibold">
-      {label}
-      <textarea
-        name={name}
-        defaultValue={defaultValue}
-        rows={rows}
-        className="rounded-input border-[1.2px] border-line bg-white px-4 py-3 text-[16px] leading-6 font-normal focus:border-link focus:outline-3 focus:outline-offset-2 focus:outline-pastel"
-      />
-    </label>
   );
 }

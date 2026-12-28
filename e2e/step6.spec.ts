@@ -69,7 +69,7 @@ test("nobody can open another runner's order", async ({ page, browser }) => {
   const other = await (await browser.newContext()).newPage();
   await signedInRunner(other);
   await other.goto(`/checkout/failed${order}`);
-  await expect(other.getByText("This page could not be found.")).toBeVisible();
+  await expect(other.getByText("This page is off the map")).toBeVisible();
 });
 
 test("a forged webhook is refused, and a closed run cannot be bought", async ({ page, request }) => {

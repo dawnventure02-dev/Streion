@@ -2,6 +2,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import { Board } from "@/components/board/Board";
 import { ProgressCard } from "@/components/board/ProgressCard";
+import { ReviewCard } from "@/components/community/ReviewCard";
 import { EventCard } from "@/components/events/EventCard";
 import { WhatsOn } from "@/components/events/WhatsOn";
 import { NotifyBand } from "@/components/home/NotifyBand";
@@ -11,7 +12,8 @@ import { Highlight } from "@/components/ui/Highlight";
 import { Icon } from "@/components/ui/Icon";
 import type { IconName } from "@/components/ui/icon-paths";
 import { byStatusThenDate } from "@/lib/events";
-import { getFaq, getPublicEvents, getRegions } from "@/lib/queries";
+import { REVIEWS_NEEDED } from "@/lib/community/rules";
+import { getFaq, getPhotos, getPublicEvents, getRegions, getReviews } from "@/lib/queries";
 import { SITE } from "@/lib/site";
 
 /** The sample board in the hero: the two regions open at launch. */
@@ -26,7 +28,7 @@ const STEPS: { icon: IconName; title: string; text: string }[] = [
 ];
 
 export default async function HomePage() {
-  const [events, regions, faq] = await Promise.all([getPublicEvents(), getRegions(), getFaq()]);
+  const [events, regions, faq, reviews, photos] = await Promise.all([getPublicEvents(), getRegions(), getFaq(), getReviews(), getPhotos()]);
   const regionEvents = events.filter((e) => e.type === "region" && !e.isCatchUp).sort(byStatusThenDate);
   const west = regions.find((r) => r.slug === "west");
   const stateCount = regions.reduce((n, r) => n + r.states.length, 0);
@@ -211,7 +213,15 @@ export default async function HomePage() {
             </Button>
           }
         >
-          <EmptyState icon="star" text="Reviews open once the first finishers have their medals. Only verified finishers can review." />
+          {reviews.length >= REVIEWS_NEEDED ? (
+            <div className="grid items-start gap-6 md:grid-cols-3">
+              {reviews.slice(0, 3).map((r) => (
+                <ReviewCard key={r.id} review={r} />
+              ))}
+            </div>
+          ) : (
+            <EmptyState icon="star" text="Reviews open once the first finishers have their medals. Only verified finishers can review." />
+          )}
         </Section>
 
         {/* Gallery preview */}
@@ -225,7 +235,17 @@ export default async function HomePage() {
             </Button>
           }
         >
-          <EmptyState icon="image" text="Finishers’ photos appear here after the first runs. Share yours from the gallery once you’ve finished." />
+          {photos.length ? (
+            <ul className="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
+              {photos.slice(0, 4).map((p) => (
+                <li key={p.id}>
+                  <Image src={p.src} alt={p.caption} width={600} height={600} sizes="(min-width: 768px) 285px, 50vw" className="aspect-square w-full rounded-card object-cover" />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <EmptyState icon="image" text="Finishers’ photos appear here after the first runs. Share yours from the gallery once you’ve finished." />
+          )}
         </Section>
 
         {/* FAQ preview */}
