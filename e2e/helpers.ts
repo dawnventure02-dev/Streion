@@ -82,3 +82,29 @@ export async function signedInRunner(page: Page, email?: string) {
   await page.waitForURL("**/dashboard");
   return runner;
 }
+
+/** Register for the open test run (West, "run it any day around today") and pay with the test payment. */
+export async function buyRun(page: Page, distanceKm: 5 | 10 | 21 = 5) {
+  await open(page, `/checkout/west?distance=${distanceKm}&activity=run`);
+  await field(page, "House, building and street").fill("Flat 12, Linking Road");
+  await field(page, "PIN code").fill("400052");
+  await page.waitForTimeout(500);
+  await field(page, "City").fill("Mumbai");
+  await field(page, "State").selectOption("Maharashtra");
+  await field(page, "I agree to the").check();
+  await page.getByRole("button", { name: /^Pay/ }).click();
+  await page.waitForURL("**/checkout/test-payment?order=*");
+  await page.getByRole("button", { name: "Payment succeeds" }).click();
+  await page.waitForURL("**/checkout/success?order=*");
+}
+
+/** Today in India, "YYYY-MM-DD". */
+export const istToday = () => new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10);
+
+export async function expectNoSidewaysScroll(page: Page, paths: readonly string[]) {
+  for (const path of paths) {
+    await open(page, path);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow, path).toBeLessThanOrEqual(0);
+  }
+}

@@ -260,7 +260,7 @@ export async function applyPaymentEvent(db: Db, event: PaymentEvent, now: Date):
 /** The order is paid: number the invoice and give the runner what they bought. */
 async function settleOrder(tx: Tx, order: typeof schema.orders.$inferSelect, now: Date) {
   await tx.update(schema.orders).set({ status: "paid" }).where(eq(schema.orders.id, order.id));
-  if (order.totalPaise > 0) await issueInvoice(tx, order.id, now);
+  if (order.totalPaise > 0) await issueInvoice(tx, order, now);
 
   if (order.registrationId) {
     await confirmRegistration(tx, order.registrationId, now);
@@ -328,14 +328,20 @@ async function confirmRegistration(tx: Tx, registrationId: string, now: Date) {
 }
 
 /** Numbers run in order within each financial year, in the same transaction as the invoice. */
-async function issueInvoice(tx: Tx, orderId: string, now: Date) {
+async function issueInvoice(tx: Tx, order: { id: string; userId: string | null }, now: Date) {
+  const address = order.userId ? await addressSnapshot(tx, order.userId) : null;
   const year = financialYear(istDate(now));
   const [{ lastNumber }] = await tx
     .insert(schema.invoiceCounters)
     .values({ financialYear: year, lastNumber: 1 })
     .onConflictDoUpdate({ target: schema.invoiceCounters.financialYear, set: { lastNumber: sql`${schema.invoiceCounters.lastNumber} + 1` } })
     .returning({ lastNumber: schema.invoiceCounters.lastNumber });
-  await tx.insert(schema.invoices).values({ orderId, invoiceNumber: invoiceNumber(year, lastNumber), issuedAt: now });
+  await tx.insert(schema.invoices).values({
+    orderId: order.id,
+    invoiceNumber: invoiceNumber(year, lastNumber),
+    buyer: address && { name: address.recipientName, state: address.state },
+    issuedAt: now,
+  });
 }
 
 /** The address as it is now, copied into a shipment so later edits don't change it. */

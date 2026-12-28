@@ -401,6 +401,8 @@ export const invoices = pgTable(
       .references(() => orders.id, { onDelete: "restrict" }),
     invoiceNumber: text("invoice_number").notNull().unique(), // e.g. STR/2026-27/00001
     pdfUrl: text("pdf_url"),
+    // Name and state on the invoice, kept as issued (the state decides CGST + SGST or IGST).
+    buyer: jsonb("buyer").$type<{ name: string; state: string }>(),
     issuedAt: ts("issued_at").notNull().defaultNow(),
   },
   (t) => [ownerRead("invoices_owner_read", ownOrder(t.orderId))],

@@ -60,5 +60,7 @@ export interface AuthBackend {
   /** Google: finish sign-in with the code Google's redirect brings back. */
   exchangeOAuthCode(code: string): Promise<AuthResult & { fullName?: string }>;
 
+  /** Remove the account itself. Rows that belong to it go through the database's own delete rules. */
+  deleteAccount(userId: string, email: string): Promise<void>;
   signOut(): Promise<void>;
 }

@@ -161,6 +161,12 @@ export const localAuth: AuthBackend = {
     return { ok: false, reason: "invalid_code" };
   },
 
+  async deleteAccount(userId, email) {
+    const db = await getDb();
+    await db.execute(sql`delete from auth.users where id = ${userId}`);
+    state.accounts.delete(email);
+  },
+
   async signOut() {
     (await cookies()).delete(LOCAL_SESSION_COOKIE);
   },

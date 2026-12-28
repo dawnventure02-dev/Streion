@@ -1,7 +1,9 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import type { AuthError } from "@supabase/supabase-js";
+import { sql } from "drizzle-orm";
 import { cookies } from "next/headers";
+import { getDb } from "@/db";
 import { supabaseConfig } from "./config";
 import type { AuthBackend, AuthFailure, AuthResult } from "./types";
 
@@ -138,6 +140,12 @@ export const supabaseAuth: AuthBackend = {
     const result = session(data.user, error);
     const meta = data.user?.user_metadata as { full_name?: string; name?: string } | undefined;
     return { ...result, fullName: meta?.full_name ?? meta?.name };
+  },
+
+  async deleteAccount(userId) {
+    // The database role owns auth.users, so this needs no service key. Sessions go with the row.
+    const db = await getDb();
+    await db.execute(sql`delete from auth.users where id = ${userId}`);
   },
 
   async signOut() {
