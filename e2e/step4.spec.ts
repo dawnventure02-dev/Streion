@@ -15,7 +15,7 @@ const textOutsideRegister = (page: Page) =>
     return copy.textContent ?? "";
   });
 
-// One page per state. West and the Republic Day Run are open until early 2027 (seed data).
+// One page per state. West is held open around today for the tests (db/local.ts).
 const PAGES: [string, string, RegExp][] = [
   ["west", "From the White Rann to the Gateway", /#register|#notify|status=ongoing/],
   ["monsoon-miles-2027", "Monsoon Miles", /#register|#notify|status=ongoing/],
@@ -38,12 +38,12 @@ test("choosing a distance and a t-shirt updates the total and the checkout link"
   await open(page, "/events/west");
   const register = page.locator("#register");
   const button = register.getByRole("link", { name: /^Register for/ });
-  await expect(button).toHaveText("Register for ₹799");
+  await expect(button).toHaveText("Register for ₹599");
 
   await register.getByRole("radio", { name: /^21 km/ }).check({ force: true });
   await register.getByRole("radio", { name: "Walk", exact: true }).check({ force: true });
-  await register.getByRole("checkbox", { name: /Add a West t-shirt/ }).check();
-  await expect(button).toHaveText("Register for ₹1,198");
+  await register.getByRole("checkbox", { name: /Add a Konkan and Sahyadri t-shirt/ }).check();
+  await expect(button).toHaveText("Register for ₹998");
   await expect(button).toHaveAttribute("href", "/checkout/west?distance=21&activity=walk&tshirt=1");
   await expect(register).toContainText("no returns or refunds");
 });
@@ -60,7 +60,7 @@ test("the medal gallery switches views", async ({ page }) => {
   await open(page, "/events/west");
   const views = page.getByRole("list", { name: "Medal views" });
   await views.getByRole("button", { name: "On the board" }).click();
-  await expect(page.getByRole("img", { name: /board with 1 of 8 medals: West/ })).toBeVisible();
+  await expect(page.getByRole("img", { name: /board with 1 of 8 medals: Konkan and Sahyadri/ })).toBeVisible();
   await expect(views.getByRole("button", { name: "On the board" })).toHaveAttribute("aria-pressed", "true");
 });
 

@@ -23,7 +23,7 @@ const PIECES: { icon: IconName; title: string; text: string }[] = [
 
 export default async function CollectionPage() {
   const [regions, events] = await Promise.all([getRegions(), getPublicEvents()]);
-  const regionEvent = new Map(events.filter((e) => e.region).map((e) => [e.region!.slug, e]));
+  const regionEvent = new Map(events.filter((e) => e.region && !e.isCatchUp).map((e) => [e.region!.slug, e]));
 
   return (
     <>
@@ -140,8 +140,8 @@ export default async function CollectionPage() {
           </span>
           <h2 className="mt-6 font-heading text-[26px] leading-8">Missed a region?</h2>
           <p className="mt-2 text-ink-2">
-            Past regions will reopen for catch-up windows, so you can still complete your board. We announce the dates
-            on the Events page.
+            Every region you missed reopens once, in the catch-up window from 1 to 14 March 2028, so you can still
+            complete your board.
           </p>
           <Button href="/events?status=past" variant="outline" className="mt-6">
             See past events

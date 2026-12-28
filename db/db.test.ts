@@ -56,12 +56,12 @@ afterAll(async () => {
 });
 
 describe("migration", () => {
-  test("creates all 27 tables, each with row-level security on", async () => {
+  test("creates all 30 tables, each with row-level security on", async () => {
     const tables = await client.query<{ relname: string; relrowsecurity: boolean }>(
       `select c.relname, c.relrowsecurity from pg_class c join pg_namespace n on n.oid = c.relnamespace
        where n.nspname = 'public' and c.relkind = 'r' order by 1`,
     );
-    expect(tables.rows).toHaveLength(27);
+    expect(tables.rows).toHaveLength(30);
     expect(tables.rows.filter((t) => !t.relrowsecurity).map((t) => t.relname)).toEqual([]);
   });
 });
@@ -70,11 +70,11 @@ describe("seed", () => {
   test("fills the content tables", async () => {
     expect(await countRows(db)).toEqual({
       regions: 8,
-      events: 13,
+      events: 21,
       postcards: 6,
       event_faq: 4,
       faq: 16,
-      products: 22, // 13 entries + 8 region t-shirts + the board
+      products: 40, // 21 entries + 16 region t-shirts + the board + 2 passes
       allowed_proof_domains: 4,
       announcements: 1,
     });
@@ -85,20 +85,22 @@ describe("seed", () => {
     expect(await seed(db)).toEqual(before);
   });
 
-  test("event dates give the statuses the designs show on 16 December 2026", async () => {
-    const now = ist("2026-12-16", "12:00:00");
+  test("event dates follow the Season 1 calendar", async () => {
+    const now = ist("2027-04-10", "12:00:00");
     const rows = await db.select().from(schema.events);
     const status = Object.fromEntries(rows.map((e) => [e.slug, eventStatus(e, now)]));
     expect(status).toMatchObject({
       west: "open",
-      himalayas: "open",
-      "republic-day-run-2027": "open",
+      "gangetic-plains": "past",
+      himalayas: "upcoming",
+      "west-catch-up": "upcoming",
+      "republic-day-run-2027": "past",
       east: "upcoming",
-      "holi-colour-run-2027": "upcoming",
       "diwali-lights-run-2026": "past",
       "freedom-run-2026": "past",
     });
     const label = (slug: string) => returnLabel(rows.find((e) => e.slug === slug)!, now);
+    expect(label("gangetic-plains")).toBe("Catch-up in March 2028");
     expect(label("diwali-lights-run-2026")).toBe("Returns October 2027");
     expect(label("freedom-run-2026")).toBe("Will not return");
   });
@@ -107,7 +109,7 @@ describe("seed", () => {
 describe("row-level security (Supabase Data API)", () => {
   test("anyone can read public content", async () => {
     expect(await countAs("anon", null, "regions")).toBe(8);
-    expect(await countAs("anon", null, "events")).toBe(13);
+    expect(await countAs("anon", null, "events")).toBe(12) /* catch-up runs and one festival run are unpublished */;
     expect(await countAs("anon", null, "faq")).toBe(16);
   });
 

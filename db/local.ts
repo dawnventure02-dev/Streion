@@ -5,10 +5,12 @@
  */
 import path from "node:path";
 import { PGlite } from "@electric-sql/pglite";
+import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
+import { addDays, istDate } from "@/lib/event-status";
 import * as schema from "./schema";
-import { seed } from "./seed";
+import { seed, type Db } from "./seed";
 
 /** What a Supabase project already has before our migration runs. */
 export const SUPABASE_BEFORE = `
@@ -30,6 +32,24 @@ export const SUPABASE_AFTER = `
 
 export const MIGRATIONS_FOLDER = path.join(process.cwd(), "db", "migrations");
 
+/**
+ * For browser tests only (playwright.config.ts): the Konkan run is open around today, whatever the
+ * date, so tests of registering and proof don't depend on the season calendar.
+ */
+async function openTestEvent(db: Db) {
+  const now = new Date();
+  const day = (offset: number) => addDays(istDate(now), offset);
+  await db
+    .update(schema.events)
+    .set({
+      opensAt: new Date(now.getTime() - 20 * 86_400_000),
+      registrationClosesAt: new Date(now.getTime() + 20 * 86_400_000),
+      runWindowStart: day(-10),
+      runWindowEnd: day(20),
+    })
+    .where(eq(schema.events.slug, "west"));
+}
+
 /** A migrated (and optionally seeded) in-memory database. */
 export async function createLocalDb({ withSeed = true } = {}) {
   const client = new PGlite();
@@ -38,5 +58,6 @@ export async function createLocalDb({ withSeed = true } = {}) {
   await migrate(db, { migrationsFolder: MIGRATIONS_FOLDER });
   await client.exec(SUPABASE_AFTER);
   if (withSeed) await seed(db);
+  if (withSeed && process.env.STREION_TEST_DATES === "1") await openTestEvent(db);
   return { client, db };
 }

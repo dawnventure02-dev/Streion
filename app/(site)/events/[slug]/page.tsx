@@ -289,7 +289,7 @@ function OnTheMedal({ event, medal }: { event: PublicEvent; medal: NonNullable<E
   const points: [IconName, string, string][] = [
     ["pin", "On the front", `${medal.frontText}.`],
     ["heart", "Two dishes", `${medal.dishes.join(" and ")}, in the enamel roundel on the back.`],
-    ["board", "The back", `${medal.backPattern} around the roundel, with the ${region.name} states and Stage ${region.number} of 8.`],
+    ["board", "The back", `${medal.backPattern} around the roundel, with the region’s states and Stage ${region.number} of 8.`],
     ["medal", "The ribbon", "In the region’s own enamel colour, to match the roundel."],
     ["spark", "On the board", "It locks into its own place on the Sunrise to Starlight board."],
   ];

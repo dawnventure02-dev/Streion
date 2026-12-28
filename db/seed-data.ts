@@ -5,8 +5,10 @@
  * West postcards come from the design files (docs/design, 02 Events, 03 Event Detail, 04 The Collection).
  *
  * DRAFT, to confirm before launch (see docs/SPEC.md "Launch checklist and open decisions"):
- * - prices and GST rates (taken from the designs: ₹799 region, ₹699 festival, ₹399 t-shirt, ₹999 board)
- * - exact open, close and run-window dates
+ * - region dates and prices follow the Season 1 calendar (₹599 live, ₹749 catch-up), but the anchor
+ *   festivals for Himalayas, Northeast, South and Desert are estimates: check each one before publishing
+ * - other prices and GST rates (from the designs: ₹699 festival, ₹399 t-shirt, ₹999 board)
+ * - festival event dates
  * - event stories, FAQ answers and the two sample past events
  */
 import { REGIONS, medalBack, medalFront } from "@/lib/regions";
@@ -21,9 +23,13 @@ type RegionSeed = {
   frontText: string;
   dishes: string[];
   backPattern: string;
-  /** First day registrations open; the run window and registration run to `closes`. */
+  /** Season 1 calendar (December 2026). Registration closes the day before the run window opens. */
   opens: string;
   closes: string;
+  runFrom: string;
+  runTo: string;
+  /** The festival or day the edition is built around. */
+  anchor: string;
 };
 
 const REGION_CONTENT: RegionSeed[] = [
@@ -34,8 +40,11 @@ const REGION_CONTENT: RegionSeed[] = [
     frontText: "Snow peaks, a monastery and a dharma wheel",
     dishes: ["Apple", "Kahwa"],
     backPattern: "Paisley pattern",
-    opens: "2026-11-15",
-    closes: "2027-02-10",
+    opens: "2027-08-21",
+    closes: "2027-09-17",
+    runFrom: "2027-09-18",
+    runTo: "2027-09-24",
+    anchor: "the Ladakh Festival in Leh",
   },
   {
     slug: "northwest",
@@ -44,8 +53,11 @@ const REGION_CONTENT: RegionSeed[] = [
     frontText: "A desert fort, camels and a full moon",
     dishes: ["Lassi", "Dal baati"],
     backPattern: "Star and flower block print",
-    opens: "2027-05-01",
-    closes: "2027-07-31",
+    opens: "2028-01-17",
+    closes: "2028-02-06",
+    runFrom: "2028-02-07",
+    runTo: "2028-02-13",
+    anchor: "the Jaisalmer Desert Festival",
   },
   {
     slug: "gangetic-plains",
@@ -54,8 +66,11 @@ const REGION_CONTENT: RegionSeed[] = [
     frontText: "The Taj Mahal and lamp-lit ghats",
     dishes: ["Litti chokha", "Petha"],
     backPattern: "Tulip motifs",
-    opens: "2027-03-01",
-    closes: "2027-05-31",
+    opens: "2027-02-27",
+    closes: "2027-03-19",
+    runFrom: "2027-03-20",
+    runTo: "2027-03-26",
+    anchor: "Holi",
   },
   {
     slug: "west",
@@ -64,8 +79,11 @@ const REGION_CONTENT: RegionSeed[] = [
     frontText: "The White Rann, the Gateway of India and the Mumbai local",
     dishes: ["Vada pav", "Dhokla"],
     backPattern: "Warli figures",
-    opens: "2026-11-15",
-    closes: "2027-02-10",
+    opens: "2027-04-08",
+    closes: "2027-04-28",
+    runFrom: "2027-04-29",
+    runTo: "2027-05-08",
+    anchor: "Maharashtra Day",
   },
   {
     slug: "central",
@@ -74,8 +92,11 @@ const REGION_CONTENT: RegionSeed[] = [
     frontText: "A tiger, a temple spire and waterfalls",
     dishes: ["Poha", "Jalebi"],
     backPattern: "Scalloped Gond-style rows",
-    opens: "2027-06-01",
-    closes: "2027-08-31",
+    opens: "2027-07-03",
+    closes: "2027-07-23",
+    runFrom: "2027-07-24",
+    runTo: "2027-08-02",
+    anchor: "International Tiger Day",
   },
   {
     slug: "east",
@@ -84,8 +105,11 @@ const REGION_CONTENT: RegionSeed[] = [
     frontText: "Howrah Bridge, a yellow taxi and the Konark wheel",
     dishes: ["Rosogolla", "Mishti doi"],
     backPattern: "Konark wheels and red dots",
-    opens: "2027-02-01",
-    closes: "2027-04-30",
+    opens: "2027-06-10",
+    closes: "2027-06-30",
+    runFrom: "2027-07-01",
+    runTo: "2027-07-10",
+    anchor: "the Rath Yatra in Puri",
   },
   {
     slug: "northeast",
@@ -94,8 +118,11 @@ const REGION_CONTENT: RegionSeed[] = [
     frontText: "A rhino, a hornbill and tea hills at sunrise",
     dishes: ["Momos", "Assam tea"],
     backPattern: "Woven textile bands",
-    opens: "2027-07-01",
-    closes: "2027-09-30",
+    opens: "2027-11-10",
+    closes: "2027-11-30",
+    runFrom: "2027-12-01",
+    runTo: "2027-12-10",
+    anchor: "the Hornbill Festival in Nagaland",
   },
   {
     slug: "south",
@@ -104,8 +131,11 @@ const REGION_CONTENT: RegionSeed[] = [
     frontText: "A temple tower, palms and a houseboat",
     dishes: ["Dosa", "Filter coffee"],
     backPattern: "Temple-border triangles",
-    opens: "2027-04-01",
-    closes: "2027-06-30",
+    opens: "2027-12-13",
+    closes: "2028-01-02",
+    runFrom: "2028-01-03",
+    runTo: "2028-01-09",
+    anchor: "Chennai’s Margazhi music season",
   },
 ];
 
@@ -135,7 +165,7 @@ export const REGION_ROWS = REGIONS.map((r) => {
 const schedule = (slug: string) => {
   const c = REGION_CONTENT.find((x) => x.slug === slug);
   if (!c) throw new Error(`No schedule for region ${slug}`);
-  return { opens: c.opens, closes: c.closes };
+  return c;
 };
 
 export type EventSeed = {
@@ -155,7 +185,13 @@ export type EventSeed = {
   /** Entry price in paise (draft). */
   entryPaise: number;
   tshirtPaise?: number;
+  isPublished?: boolean;
+  isCatchUp?: boolean;
 };
+
+/** Season 1 calendar, "Pass timeline". */
+export const LIVE_PRICE_PAISE = 59_900;
+export const CATCH_UP_PRICE_PAISE = 74_900;
 
 const REGION_EVENTS: EventSeed[] = REGION_ROWS.map((r) => ({
   slug: r.slug,
@@ -165,16 +201,36 @@ const REGION_EVENTS: EventSeed[] = REGION_ROWS.map((r) => ({
   story:
     `Run the ${r.name} from wherever you are, through ${listJoin(r.states)}. ` +
     `Your medal carries ${r.frontText.charAt(0).toLowerCase()}${r.frontText.slice(1)}, ` +
-    `with ${listJoin(r.dishes).toLowerCase()} in the enamel roundel on the back.`,
+    `with ${listJoin(r.dishes).toLowerCase()} in the enamel roundel on the back. ` +
+    `This edition runs around ${schedule(r.slug).anchor}.`,
   distancesKm: [5, 10, 21, 42],
   // Open decision: whether cycling counts.
   activities: ["run", "walk"],
   opensAt: ist(schedule(r.slug).opens),
   registrationClosesAt: ist(schedule(r.slug).closes, "23:59:59"),
-  runWindowStart: schedule(r.slug).opens,
-  runWindowEnd: schedule(r.slug).closes,
-  entryPaise: 79_900,
+  runWindowStart: schedule(r.slug).runFrom,
+  runWindowEnd: schedule(r.slug).runTo,
+  returnsLabel: "Catch-up in March 2028",
+  entryPaise: LIVE_PRICE_PAISE,
   tshirtPaise: 39_900,
+}));
+
+/**
+ * The catch-up window, 1 to 14 March 2028: any missed region, at the catch-up price.
+ * Kept unpublished until February 2028; publish them in the admin panel then.
+ */
+const CATCH_UP_EVENTS: EventSeed[] = REGION_EVENTS.map((e) => ({
+  ...e,
+  slug: `${e.slug}-catch-up`,
+  title: `${e.title} (catch-up)`,
+  opensAt: ist("2028-02-15"),
+  registrationClosesAt: ist("2028-03-14", "23:59:59"),
+  runWindowStart: "2028-03-01",
+  runWindowEnd: "2028-03-14",
+  returnsLabel: undefined,
+  entryPaise: CATCH_UP_PRICE_PAISE,
+  isPublished: false,
+  isCatchUp: true,
 }));
 
 const FESTIVAL_EVENTS: EventSeed[] = [
@@ -193,6 +249,8 @@ const FESTIVAL_EVENTS: EventSeed[] = [
     entryPaise: 69_900,
   },
   {
+    // Unpublished: the Northern Plains edition is the season's Holi run, in the same weeks.
+    isPublished: false,
     slug: "holi-colour-run-2027",
     type: "festival",
     title: "Holi Colour Run",
@@ -252,7 +310,7 @@ const PAST_EVENTS: EventSeed[] = [
   },
 ];
 
-export const EVENT_ROWS: EventSeed[] = [...REGION_EVENTS, ...FESTIVAL_EVENTS, ...PAST_EVENTS];
+export const EVENT_ROWS: EventSeed[] = [...REGION_EVENTS, ...CATCH_UP_EVENTS, ...FESTIVAL_EVENTS, ...PAST_EVENTS];
 
 /** Past samples keep their prices for old orders, but those products are inactive. */
 export const PAST_EVENT_SLUGS = new Set(PAST_EVENTS.map((e) => e.slug));
@@ -292,7 +350,7 @@ export const FAQ_ROWS: { topic: string; question: string; answer: string; isFeat
   {
     topic: "Getting started",
     question: "What is a virtual run?",
-    answer: "You pick a distance and complete it wherever you are: a park, a treadmill, your street. Send your proof within 30 days and we send your medal home.",
+    answer: "You pick a distance and complete it wherever you are: a park, a treadmill, your street. Send your proof by your deadline and we send your medal home.",
     isFeatured: true,
   },
   {
@@ -372,9 +430,15 @@ export const FAQ_ROWS: { topic: string; question: string; answer: string; isFeat
   {
     topic: "The collection",
     question: "What if I miss a region?",
-    answer: "Past regions will reopen for catch-up windows. We announce the dates on the Events page and by email to everyone who opted in.",
+    answer: "Any region you missed reopens once, in the catch-up window from 1 to 14 March 2028.",
   },
 ];
+
+/** Season 1 passes: 10% and 5% off the live price of the medals they cover. On-sale dates: lib/passes.ts. */
+export const PASS_PRICES = [
+  { kind: "founders_pass", name: "Founders Pass, all 8 medals", pricePaise: 431_300 },
+  { kind: "series_pass", name: "Series Pass, medals 2 to 8", pricePaise: 398_300 },
+] as const;
 
 /** Draft prices. */
 export const BOARD_PRICE_PAISE = 99_900;

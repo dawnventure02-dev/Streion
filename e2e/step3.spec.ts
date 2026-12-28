@@ -31,7 +31,7 @@ for (const [path, heading] of PUBLIC_PAGES) {
 test.describe("home", () => {
   test("the sample board shows two medals and the countdown starts ticking", async ({ page }) => {
     await open(page, "/");
-    await expect(page.getByRole("img", { name: /board with 2 of 8 medals: Himalayas, West/ })).toBeVisible();
+    await expect(page.getByRole("img", { name: /board with 2 of 8 medals: Himalayas, Konkan and Sahyadri/ })).toBeVisible();
     await expect(page.getByText("2 of 8 collected").first()).toBeVisible();
     const days = page.locator("dl[aria-live] dd").first();
     await expect(days).not.toHaveText("–");

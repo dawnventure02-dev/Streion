@@ -18,6 +18,7 @@ export default defineConfig({
   use: { baseURL, trace: "retain-on-failure" },
   webServer: {
     command: `npm run build && npm run start -- -p ${PORT}`,
+    env: { STREION_TEST_DATES: "1" },
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 240_000,

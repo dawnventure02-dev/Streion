@@ -31,6 +31,10 @@ export type PublicEvent = {
   runWindowStart: string;
   runWindowEnd: string;
   isExclusive: boolean;
+  /** The catch-up edition of a region. */
+  isCatchUp: boolean;
+  /** Picked in admin for Home. */
+  isFeatured: boolean;
   status: EventStatus;
   /** For past events: "Returns October 2027", "Will not return", or null. */
   returnLabel: string | null;
@@ -46,6 +50,8 @@ export type EventRow = EventDates & {
   distancesKm: number[];
   activities: string[];
   region: PublicRegion | null;
+  isCatchUp?: boolean;
+  isFeatured?: boolean;
   /** Extra search words, e.g. the region's states and dishes. */
   keywords?: readonly string[];
 };
@@ -65,6 +71,8 @@ export function toPublicEvent(row: EventRow, postcardCount: number, now: Date): 
     runWindowStart: row.runWindowStart,
     runWindowEnd: row.runWindowEnd,
     isExclusive: row.isExclusive,
+    isCatchUp: row.isCatchUp ?? false,
+    isFeatured: row.isFeatured ?? false,
     status: eventStatus(row, now),
     returnLabel: returnLabel(row, now),
     searchText: [row.title, row.story, row.region?.name ?? "", ...(row.keywords ?? [])].join(" ").toLowerCase(),
@@ -140,12 +148,16 @@ export function specialMedal(slug: string) {
 }
 
 /**
- * The event featured on Home with a countdown. Regions have their own section there, so only
+ * The event featured on Home with a countdown: the one picked in admin, if it is open or upcoming.
+ * Otherwise: Regions have their own section there, so only
  * festival and exclusive events that are open or still to come qualify.
  */
 export function pickFeatured(events: readonly PublicEvent[]): PublicEvent | undefined {
-  const candidates = events
-    .filter((e) => e.type !== "region" && (e.status === "open" || e.status === "upcoming"))
+  const current = events.filter((e) => e.status === "open" || e.status === "upcoming");
+  const chosen = current.find((e) => e.isFeatured);
+  if (chosen) return chosen;
+  const candidates = current
+    .filter((e) => e.type !== "region")
     .sort(byStatusThenDate);
   // Open decision: for now the first in card order, i.e. an open event before an upcoming one.
   return candidates[0];

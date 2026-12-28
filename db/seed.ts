@@ -8,6 +8,7 @@ import {
   EVENT_ROWS,
   FAQ_ROWS,
   GST_RATE,
+  PASS_PRICES,
   PAST_EVENT_SLUGS,
   REGION_ROWS,
   WEST_EVENT_FAQ,
@@ -56,7 +57,8 @@ export async function seed(db: Db) {
           runWindowEnd: e.runWindowEnd,
           returnsLabel: e.returnsLabel ?? null,
           isExclusive: e.isExclusive ?? false,
-          isPublished: true,
+          isPublished: e.isPublished ?? true,
+          isCatchUp: e.isCatchUp ?? false,
         })),
       )
       .onConflictDoUpdate({ target: schema.events.slug, set: overwriteAll(schema.events) })
@@ -106,6 +108,7 @@ export async function seed(db: Db) {
       .values([
         ...productRows,
         { eventId: null, kind: "board", name: "Sunrise to Starlight board", pricePaise: BOARD_PRICE_PAISE, gstRate: GST_RATE },
+        ...PASS_PRICES.map((p) => ({ ...p, eventId: null, gstRate: GST_RATE })),
       ])
       .onConflictDoUpdate({ target: [schema.products.eventId, schema.products.kind], set: overwriteAll(schema.products) });
 

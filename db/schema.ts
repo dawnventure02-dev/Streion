@@ -14,6 +14,7 @@
  */
 import { sql, type SQL } from "drizzle-orm";
 import {
+  type AnyPgColumn,
   boolean,
   check,
   date,
@@ -64,7 +65,7 @@ const isMine = (userIdColumn: SQL | unknown) => sql`${userIdColumn} = ${authUid}
 export const eventType = pgEnum("event_type", ["region", "festival", "exclusive"]);
 // Open decision: whether cycling counts. Events list the activities they accept.
 export const activity = pgEnum("activity", ["run", "walk", "cycle"]);
-export const productKind = pgEnum("product_kind", ["entry", "addon_tshirt", "board"]);
+export const productKind = pgEnum("product_kind", ["entry", "addon_tshirt", "board", "founders_pass", "series_pass"]);
 export const userRole = pgEnum("user_role", ["runner", "reviewer", "admin"]);
 export const registrationStatus = pgEnum("registration_status", [
   "pending_payment",
@@ -137,6 +138,10 @@ export const events = pgTable(
     returnsLabel: text("returns_label"), // e.g. "Returns October 2027"; null = no return date yet
     isExclusive: boolean("is_exclusive").notNull().default(false), // exclusive = "Will not return"
     isPublished: boolean("is_published").notNull().default(false),
+    // A second chance at a region, in the catch-up window at the end of the season.
+    isCatchUp: boolean("is_catch_up").notNull().default(false),
+    // Picked in admin for the countdown on Home; otherwise lib/events.ts chooses.
+    isFeatured: boolean("is_featured").notNull().default(false),
   },
   (t) => [
     index("events_region_idx").on(t.regionId),
@@ -208,7 +213,8 @@ export const products = pgTable(
   (t) => [
     unique("products_event_kind").on(t.eventId, t.kind).nullsNotDistinct(),
     check("products_price_not_negative", sql`${t.pricePaise} >= 0`),
-    check("products_board_has_no_event", sql`(${t.kind} = 'board') = (${t.eventId} is null)`),
+    // Compared as text: a migration cannot use an enum value it has just added.
+    check("products_board_has_no_event", sql`(${t.kind}::text in ('board', 'founders_pass', 'series_pass')) = (${t.eventId} is null)`),
   ],
 ).enableRLS();
 
@@ -228,6 +234,7 @@ export const profiles = pgTable(
     phone: text("phone"), // "+91" and 10 digits (lib/auth-rules.ts); unique, because it can be used to log in
     bibName: text("bib_name"),
     emailOptIn: boolean("email_opt_in").notNull().default(false),
+    reminderEmails: boolean("reminder_emails").notNull().default(true), // proof deadline reminders
     galleryConsent: boolean("gallery_consent").notNull().default(false),
     adultConfirmedAt: ts("adult_confirmed_at"), // the 18+ tick at sign-up (DPDP Act)
     role: userRole("role").notNull().default("runner"),
@@ -266,6 +273,30 @@ export const addresses = pgTable(
  * Registrations, orders and money
  * -------------------------------------------------------------------------------------------- */
 
+/**
+ * A paid Founders or Series Pass (lib/passes.ts has the rules). It pre-pays the entry fee; the runner
+ * still registers for and completes each run. Numbered in the order payments are confirmed.
+ */
+export const passes = pgTable(
+  "passes",
+  {
+    ...base(),
+    userId: uuid("user_id").references(() => authUsers.id, { onDelete: "set null" }),
+    kind: productKind("kind").notNull(),
+    number: integer("number").notNull(),
+    orderId: uuid("order_id")
+      .notNull()
+      .unique()
+      .references((): AnyPgColumn => orders.id, { onDelete: "restrict" }),
+  },
+  (t) => [
+    unique("passes_kind_number").on(t.kind, t.number),
+    index("passes_user_idx").on(t.userId),
+    check("passes_kind_is_pass", sql`${t.kind}::text in ('founders_pass', 'series_pass')`),
+    ownerRead("passes_owner_read", isMine(t.userId)),
+  ],
+);
+
 export const registrations = pgTable(
   "registrations",
   {
@@ -280,6 +311,8 @@ export const registrations = pgTable(
     // The day payment is confirmed, or the run window start if that is later (lib/event-status.ts).
     startDate: date("start_date"),
     proofDeadline: ts("proof_deadline"),
+    passId: uuid("pass_id").references(() => passes.id, { onDelete: "restrict" }), // entry paid by a pass
+    verifiedAt: ts("verified_at"),
     bibName: text("bib_name"),
     bibNumber: text("bib_number"),
     tshirtSize: tshirtSize("tshirt_size"),
@@ -290,6 +323,7 @@ export const registrations = pgTable(
   (t) => [
     index("registrations_user_idx").on(t.userId),
     index("registrations_event_status_idx").on(t.eventId, t.status),
+    uniqueIndex("registrations_pass_event").on(t.passId, t.eventId).where(sql`${t.passId} is not null and ${t.status} <> 'pending_payment'`),
     unique("registrations_event_bib").on(t.eventId, t.bibNumber),
     check("registrations_distance_positive", sql`${t.distanceKm} > 0`),
     ownerRead("registrations_owner_read", isMine(t.userId)),
@@ -460,6 +494,11 @@ export const shipments = pgTable(
     packedAt: ts("packed_at"),
     shippedAt: ts("shipped_at"),
     deliveredAt: ts("delivered_at"),
+    // "My medal arrived damaged": reported within 48 hours of delivery, with a photo.
+    damageReportedAt: ts("damage_reported_at"),
+    damageNote: text("damage_note"),
+    damagePhotoPath: text("damage_photo_path"),
+    replacesId: uuid("replaces_id").references((): AnyPgColumn => shipments.id, { onDelete: "set null" }),
   },
   (t) => [
     index("shipments_status_idx").on(t.status),
@@ -617,6 +656,19 @@ export const contactMessages = pgTable("contact_messages", {
   name: text("name").notNull(),
   email: text("email").notNull(),
   message: text("message").notNull(),
+}).enableRLS();
+
+/** Emails already sent by the daily job ("reminder-7:<registration id>"), so a second run sends nothing twice. */
+export const sentMessages = pgTable("sent_messages", {
+  key: text("key").primaryKey(),
+  sentAt: ts("sent_at").notNull().defaultNow(),
+}).enableRLS();
+
+/** Fixed-window counters for forms and log-in (lib/rate-limit.ts). */
+export const rateLimits = pgTable("rate_limits", {
+  key: text("key").primaryKey(),
+  hits: integer("hits").notNull(),
+  resetsAt: ts("resets_at").notNull(),
 }).enableRLS();
 
 /** Every admin action. Server-only. */

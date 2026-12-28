@@ -27,7 +27,7 @@ const STEPS: { icon: IconName; title: string; text: string }[] = [
 
 export default async function HomePage() {
   const [events, regions, faq] = await Promise.all([getPublicEvents(), getRegions(), getFaq()]);
-  const regionEvents = events.filter((e) => e.type === "region").sort(byStatusThenDate);
+  const regionEvents = events.filter((e) => e.type === "region" && !e.isCatchUp).sort(byStatusThenDate);
   const west = regions.find((r) => r.slug === "west");
   const stateCount = regions.reduce((n, r) => n + r.states.length, 0);
   const featuredFaq = faq.filter((q) => q.isFeatured);
@@ -49,7 +49,7 @@ export default async function HomePage() {
               <Highlight>Collect all of India.</Highlight>
             </h1>
             <p className="mt-6 max-w-[520px] text-body-lg text-ink-2">
-              Eight regional runs, each with a metal medal shaped like its part of India. Finish them in your own time
+              Eight regional runs, each with a metal medal shaped like its part of India. Each runs around a festival,
               and the pieces lock together into one map.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -156,11 +156,11 @@ export default async function HomePage() {
             <div className="relative mx-auto aspect-square w-full max-w-[520px]">
               <div aria-hidden className="absolute inset-[6%] rounded-full bg-[#1E2E52]" />
               <figure className="absolute top-0 left-0 w-[70%]">
-                <Image src={west.medalFrontUrl} alt="West medal, front" width={504} height={451} className="h-auto w-full drop-shadow-xl" />
+                <Image src={west.medalFrontUrl} alt={`${west.name} medal, front`} width={504} height={451} className="h-auto w-full drop-shadow-xl" />
                 <figcaption className="mt-1 text-center text-[13px] text-night-ink">Front</figcaption>
               </figure>
               <figure className="absolute right-0 bottom-0 w-[44%]">
-                <Image src={west.medalBackUrl} alt="West medal, back" width={504} height={451} className="h-auto w-full drop-shadow-xl" />
+                <Image src={west.medalBackUrl} alt={`${west.name} medal, back`} width={504} height={451} className="h-auto w-full drop-shadow-xl" />
                 <figcaption className="mt-1 text-center text-[13px] text-night-ink">Back</figcaption>
               </figure>
             </div>
@@ -169,14 +169,14 @@ export default async function HomePage() {
                 Every piece tells its region’s story
               </h2>
               <p className="mt-4 max-w-[520px] text-night-ink">
-                Take the West medal: “{west.tagline}”. Every detail is chosen so it reads like a postcard from home.
+                Take the {west.name} medal: “{west.tagline}”. Every detail is chosen so it reads like a postcard from home.
               </p>
               <ul className="mt-8 flex flex-col gap-5">
                 {[
                   ["Its shape", "Cut along the region’s real borders, so it locks into the map."],
                   ["On the front", `${west.frontText}.`],
                   ["Two dishes", `${west.dishes.join(" and ")} in the enamel roundel on the back.`],
-                  ["The back", `${west.backPattern}, the West states and Stage ${west.number} of 8.`],
+                  ["The back", `${west.backPattern}, the region’s states and Stage ${west.number} of 8.`],
                 ].map(([title, text]) => (
                   <li key={title} className="flex gap-4">
                     <span aria-hidden className="mt-2 size-2.5 shrink-0 rounded-full bg-pastel" />

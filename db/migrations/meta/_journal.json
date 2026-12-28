@@ -15,6 +15,13 @@
       "when": 1797702059617,
       "tag": "0001_profiles_phone_unique",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798481331439,
+      "tag": "0002_season_1_passes_and_accounts",
+      "breakpoints": true
     }
   ]
 }
