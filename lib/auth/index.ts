@@ -2,7 +2,7 @@ import "server-only";
 import { eq } from "drizzle-orm";
 import { authUsers } from "drizzle-orm/supabase";
 import { cookies, headers } from "next/headers";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import { getDb, schema } from "@/db";
 import { DEFAULT_AFTER_LOGIN } from "@/lib/auth-rules";
@@ -30,8 +30,21 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     .select({ fullName: schema.profiles.fullName, role: schema.profiles.role })
     .from(schema.profiles)
     .where(eq(schema.profiles.userId, user.id));
-  return { ...user, fullName: profile?.fullName ?? user.email.split("@")[0], role: profile?.role ?? "runner" };
+  return { ...user, fullName: profile?.fullName ?? user.email.split("@")[0], role: localRole(user.email) ?? profile?.role ?? "runner" };
 });
+
+/** Local development only: admin...@streion.test and reviewer...@streion.test get those roles without a database edit. */
+function localRole(email: string): "admin" | "reviewer" | null {
+  if (authMode() !== "local" || process.env.VERCEL) return null;
+  return (/^(admin|reviewer)[^@]*@streion\.test$/.exec(email)?.[1] as "admin" | "reviewer" | undefined) ?? null;
+}
+
+/** For admin pages and actions. Everyone else gets "not found", so the panel doesn't reveal itself. */
+export async function requireRole(roles: readonly ("admin" | "reviewer")[], returnTo = "/admin"): Promise<CurrentUser> {
+  const user = await requireUser(returnTo);
+  if (user.role === "runner" || !roles.includes(user.role)) notFound();
+  return user;
+}
 
 /** For protected pages: the runner, or a redirect to /login that comes back here afterwards. */
 export async function requireUser(returnTo = DEFAULT_AFTER_LOGIN): Promise<CurrentUser> {
